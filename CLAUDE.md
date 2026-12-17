@@ -54,9 +54,9 @@ Le projet sort du starter du kit `api`. Ce qui change dans les lots E0/E1 :
 | Aujourd'hui | Cible | Ticket |
 | --- | --- | --- |
 | ~~SQLite~~ | PostgreSQL 18 (`pg`) : bases `doztra_forms_db` et `doztra_test` (`docker-compose.yml`) | E0-02 ✓ |
-| Garde par défaut `api` (jetons, `auth_access_tokens`) | Garde `web` (session par cookie, magasin en base) ; jetons retirés | E0-06 |
+| ~~Jetons (`api`, `auth_access_tokens`)~~ | Garde `web` seule : cookie `doztra-session` httpOnly/SameSite=Lax/30 j, sessions en base marquées `user_id` ; `verify_origin` (Origin = `FRONTEND_URL`, pas de `cross-site`, corps JSON/multipart seulement) ; jeton XSRF non activé (redondant avec ces contrôles) | E0-06 ✓ |
 | ~~CORS ouvert en dev~~ | CORS désactivé partout ; `APP_ENV`, `FRONTEND_URL` (https en prod), `TRUSTED_PROXIES` (défaut `loopback`, exportés par `config/app.ts`) ; relais Nitro `devProxy` `/api` → `API_URL` (défaut `http://localhost:3333`) dans `../doztra-forms/vite.config.ts` | E0-03 ✓ |
-| `users` du kit (id entier) | `users` en UUID, fusion de `auth.users` + `profiles` | E1-01 |
+| ~~`users` du kit (id entier)~~ | `users` en UUID (citext, `google_id`, `email_verified_at`, `last_sign_in_at`) ; reste d'E1-01 : autres tables | E1-01 (partiel) |
 
 ## Règles non négociables
 

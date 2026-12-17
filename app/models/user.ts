@@ -1,12 +1,33 @@
+import { randomUUID } from 'node:crypto'
 import { UserSchema } from '#database/schema'
 import hash from '@adonisjs/core/services/hash'
+import { beforeCreate } from '@adonisjs/lucid/orm'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
-import { type AccessToken, DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 
 export default class User extends compose(UserSchema, withAuthFinder(hash)) {
-  static accessTokens = DbAccessTokensProvider.forModel(User)
-  declare currentAccessToken?: AccessToken
+  static selfAssignPrimaryKey = true
+
+  /**
+   * L'import des données existantes fournit l'id d'origine (liens et QR codes conservés).
+   */
+  @beforeCreate()
+  static assignId(user: User) {
+    user.id ??= randomUUID()
+  }
+
+  /**
+   * Un compte créé par Google n'a pas de mot de passe : la connexion par mot de passe échoue
+   * comme des identifiants incorrects, sans révéler que le compte existe, et dans le même temps
+   * qu'une vérification réelle.
+   */
+  async verifyPassword(plainPassword: string) {
+    if (!this.password) {
+      await hash.make(plainPassword)
+      return false
+    }
+    return super.verifyPassword(plainPassword)
+  }
 
   get initials() {
     const [first, last] = this.fullName ? this.fullName.split(' ') : this.email.split('@')

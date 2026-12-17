@@ -38,7 +38,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   TRUSTED_PROXIES: Env.schema.string.optional(),
 
   // Session
-  SESSION_DRIVER: Env.schema.enum(['cookie', 'memory', 'database'] as const),
+  SESSION_DRIVER: Env.schema.enum(['database', 'memory'] as const),
 
   // Database (PostgreSQL)
   DB_HOST: Env.schema.string({ format: 'host' }),

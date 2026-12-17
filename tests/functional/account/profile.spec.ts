@@ -2,7 +2,7 @@ import { test } from '@japa/runner'
 import User from '#models/user'
 import testUtils from '@adonisjs/core/services/test_utils'
 
-test.group('profile.profile', (group) => {
+test.group('account.profile', (group) => {
   group.each.setup(() => testUtils.db().truncate())
 
   test("renvoie le profil de l'utilisateur connecté", async ({ client, assert }) => {
@@ -15,7 +15,7 @@ test.group('profile.profile', (group) => {
     const response = await client.get('/api/v1/account/profile').loginAs(user)
 
     response.assertStatus(200)
-    assert.equal(response.body().data.email, 'awa@example.com')
+    assert.equal(response.body().data.id, user.id)
     assert.equal(response.body().data.initials, 'AD')
     assert.notProperty(response.body().data, 'password')
   })
