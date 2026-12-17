@@ -1,20 +1,27 @@
-import { randomUUID } from 'node:crypto'
 import { UserSchema } from '#database/schema'
 import hash from '@adonisjs/core/services/hash'
-import { beforeCreate } from '@adonisjs/lucid/orm'
+import { hasMany, hasOne } from '@adonisjs/lucid/orm'
+import type { HasMany, HasOne } from '@adonisjs/lucid/types/relations'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
+import { withUuid } from '#models/mixins/with_uuid'
+import Form from '#models/form'
+import UserRole from '#models/user_role'
+import BackofficePermission from '#models/backoffice_permission'
+import EmailVerificationToken from '#models/email_verification_token'
 
-export default class User extends compose(UserSchema, withAuthFinder(hash)) {
-  static selfAssignPrimaryKey = true
+export default class User extends compose(UserSchema, withUuid, withAuthFinder(hash)) {
+  @hasMany(() => Form, { foreignKey: 'ownerId' })
+  declare forms: HasMany<typeof Form>
 
-  /**
-   * L'import des données existantes fournit l'id d'origine (liens et QR codes conservés).
-   */
-  @beforeCreate()
-  static assignId(user: User) {
-    user.id ??= randomUUID()
-  }
+  @hasMany(() => UserRole)
+  declare roles: HasMany<typeof UserRole>
+
+  @hasOne(() => BackofficePermission)
+  declare backofficePermission: HasOne<typeof BackofficePermission>
+
+  @hasMany(() => EmailVerificationToken)
+  declare emailVerificationTokens: HasMany<typeof EmailVerificationToken>
 
   /**
    * Un compte créé par Google n'a pas de mot de passe : la connexion par mot de passe échoue
