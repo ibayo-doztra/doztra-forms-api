@@ -116,6 +116,7 @@ node ace migration:run      # applique les migrations et régénère database/sc
 node ace migration:rollback
 node ace make:controller forms      # idem make:model, make:validator, make:transformer, make:policy, make:migration
 node ace list:routes
+node ace codegen            # régénère .adonisjs (contrôleurs, registre Tuyau) : à committer, la CI vérifie
 node ace generate:key       # remplit APP_KEY dans .env
 ```
 

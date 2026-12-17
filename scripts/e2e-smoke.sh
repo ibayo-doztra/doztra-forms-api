@@ -30,6 +30,7 @@ expect() {
 }
 
 expect 200 'GET / répond' "$BASE/"
+expect 200 'santé : API et base joignables' "$API/health"
 
 expect 422 'inscription invalide refusée' -X POST "$API/auth/signup" \
   -H 'Content-Type: application/json' -d '{"email":"pas-un-email","password":"x"}'
