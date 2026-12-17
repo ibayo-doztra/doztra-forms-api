@@ -10,7 +10,9 @@ EMAIL="e2e-$(date +%s)-$RANDOM@example.com"
 PASSWORD='motdepasse-e2e-solide'
 FAILURES=0
 TMP_BODY=$(mktemp)
-trap 'rm -f "$TMP_BODY"' EXIT
+JAR=$(mktemp)
+OLD_JAR=$(mktemp)
+trap 'rm -f "$TMP_BODY" "$JAR" "$OLD_JAR"' EXIT
 
 # json <corps> <expression JS sur d> : lit une valeur sans dépendre de jq
 json() { node -e 'const d = JSON.parse(process.argv[1]); console.log(eval(process.argv[2]))' "$1" "$2"; }
@@ -30,30 +32,68 @@ expect() {
 }
 
 expect 200 'GET / répond' "$BASE/"
+expect 200 'santé : API et base joignables' "$API/health"
 
 expect 422 'inscription invalide refusée' -X POST "$API/auth/signup" \
   -H 'Content-Type: application/json' -d '{"email":"pas-un-email","password":"x"}'
 
-expect 200 'inscription' -X POST "$API/auth/signup" -H 'Content-Type: application/json' \
+expect 201 'inscription (sans ouverture de session)' -X POST "$API/auth/signup" \
+  -H 'Content-Type: application/json' -c "$JAR" -b "$JAR" \
   -d "{\"fullName\":\"E2E Test\",\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\",\"passwordConfirmation\":\"$PASSWORD\"}"
-if json "$BODY" 'd.data.user.password !== undefined' | grep -q true; then
-  echo "FAIL le mot de passe fuit dans la réponse"; FAILURES=$((FAILURES + 1))
+if json "$BODY" 'd.data.password !== undefined || d.data.token !== undefined' | grep -q true; then
+  echo "FAIL mot de passe ou jeton dans la réponse"; FAILURES=$((FAILURES + 1))
 fi
+expect 401 'pas de session après inscription' "$API/account/profile" -c "$JAR" -b "$JAR"
 
 expect 400 'connexion avec un mauvais mot de passe' -X POST "$API/auth/login" \
   -H 'Content-Type: application/json' -d "{\"email\":\"$EMAIL\",\"password\":\"mauvais\"}"
 
-expect 200 'connexion' -X POST "$API/auth/login" -H 'Content-Type: application/json' \
+expect 403 "écriture depuis une autre origine refusée" -X POST "$API/auth/login" \
+  -H 'Content-Type: application/json' -H 'Origin: https://attaquant.example' \
   -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}"
-TOKEN=$(json "$BODY" 'd.data.token')
 
-expect 401 'profil sans authentification' "$API/account/profile"
-expect 200 'profil authentifié' "$API/account/profile" -H "Authorization: Bearer $TOKEN"
-expect 200 'déconnexion' -X POST "$API/account/logout" -H "Authorization: Bearer $TOKEN"
-expect 401 'profil après déconnexion' "$API/account/profile" -H "Authorization: Bearer $TOKEN"
+expect 415 'formulaire urlencoded refusé' -X POST "$API/auth/login" \
+  -H 'Content-Type: application/x-www-form-urlencoded' -d "email=$EMAIL&password=$PASSWORD"
+
+expect 200 'connexion (cookie de session)' -X POST "$API/auth/login" \
+  -H 'Content-Type: application/json' -c "$JAR" -b "$JAR" \
+  -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}"
+cp "$JAR" "$OLD_JAR"
+
+expect 401 'profil sans cookie' "$API/account/profile"
+expect 200 'profil avec le cookie de session' "$API/account/profile" -c "$JAR" -b "$JAR"
+expect 204 'déconnexion' -X POST "$API/account/logout" -c "$JAR" -b "$JAR"
+expect 401 'ancien cookie refusé après déconnexion' "$API/account/profile" -b "$OLD_JAR"
+
+if curl -sS -o /dev/null -D - -X OPTIONS "$API/auth/login" -H 'Origin: https://attaquant.example' \
+  -H 'Access-Control-Request-Method: POST' | grep -qi '^access-control-allow-origin'; then
+  echo "FAIL CORS : une origine tierce est autorisée"; FAILURES=$((FAILURES + 1))
+else
+  echo "ok   aucune origine tierce autorisée (CORS)"
+fi
+
+HEADERS=$(curl -sS -o /dev/null -D - "$API/health" | tr -d '\r' | tr 'A-Z' 'a-z')
+for header in "content-security-policy: default-src 'none'" 'x-frame-options: deny' \
+  'x-content-type-options: nosniff' 'strict-transport-security: max-age=15552000' \
+  'x-robots-tag: noindex, nofollow'; do
+  if echo "$HEADERS" | grep -qF "$header"; then
+    echo "ok   en-tête $header"
+  else
+    echo "FAIL en-tête manquant : $header"; FAILURES=$((FAILURES + 1))
+  fi
+done
+
+BIG=$(mktemp)
+node -e "process.stdout.write(JSON.stringify({ email: 'a@b.c', password: 'x'.repeat(1100000) }))" > "$BIG"
+expect 413 'corps JSON de plus de 1 Mo refusé' -X POST "$API/auth/login" \
+  -H 'Content-Type: application/json' --data-binary "@$BIG"
+rm -f "$BIG"
 
 expect 404 'route inconnue' "$API/inexistante"
-if echo "$BODY" | grep -qiE 'stack|sqlite|select |at .*\.js'; then
+if ! json "$BODY" 'd.errors[0].message' | grep -q 'Ressource introuvable.'; then
+  echo "FAIL le message de 404 n'est pas en français : $BODY"; FAILURES=$((FAILURES + 1))
+fi
+if echo "$BODY" | grep -qiE 'stack|sqlite|postgres|relation "|select |at .*\.js'; then
   echo "FAIL une erreur expose des détails internes"; FAILURES=$((FAILURES + 1))
 fi
 

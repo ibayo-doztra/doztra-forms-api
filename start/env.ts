@@ -21,10 +21,29 @@ export default await Env.create(new URL('../', import.meta.url), {
   // App
   APP_KEY: Env.schema.secret(),
   APP_URL: Env.schema.string({ format: 'url', tld: false }),
+  /**
+   * Environnement fonctionnel (journal d'audit, contexte backoffice), distinct de NODE_ENV :
+   * un staging tourne avec NODE_ENV=production et APP_ENV=staging.
+   */
+  APP_ENV: Env.schema.enum(['dev', 'staging', 'prod'] as const),
+  /**
+   * Origine du site (frontend) : seule origine autorisée à écrire (contrôle de l'en-tête
+   * Origin, E0-06) et base des liens envoyés par email.
+   */
+  FRONTEND_URL: Env.schema.string({ format: 'url', tld: false }),
+  /**
+   * Relais de confiance pour X-Forwarded-For, séparés par des virgules : adresses, plages CIDR
+   * ou mots-clés proxy-addr (loopback, linklocal, uniquelocal). Défaut : loopback.
+   */
+  TRUSTED_PROXIES: Env.schema.string.optional(),
 
   // Session
-  SESSION_DRIVER: Env.schema.enum(['cookie', 'memory', 'database'] as const),
+  SESSION_DRIVER: Env.schema.enum(['database', 'memory'] as const),
 
-  // Database
+  // Database (PostgreSQL)
+  DB_HOST: Env.schema.string({ format: 'host' }),
+  DB_PORT: Env.schema.number(),
+  DB_USER: Env.schema.string(),
+  DB_PASSWORD: Env.schema.secret(),
   DB_DATABASE: Env.schema.string(),
 })

@@ -28,6 +28,11 @@ const bodyParserConfig = defineConfig({
    */
   json: {
     /**
+     * Taille maximale d'un corps JSON (PRD : 1 Mo) ; au-delà, 413.
+     */
+    limit: '1mb',
+
+    /**
      * Normalize empty string values to null.
      */
     convertEmptyStringsToNull: true,
@@ -66,7 +71,7 @@ const bodyParserConfig = defineConfig({
     /**
      * Maximum accepted payload size for multipart requests.
      */
-    limit: '20mb',
+    limit: '5mb',
 
     /**
      * Content types handled by the multipart parser.

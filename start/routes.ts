@@ -17,21 +17,23 @@ router.get('/', () => {
 
 router
   .group(() => {
+    router.get('health', [controllers.Health, 'show']).as('health')
+
     router
       .group(() => {
-        router.post('signup', [controllers.NewAccount, 'store'])
-        router.post('login', [controllers.AccessTokens, 'store'])
+        router.post('signup', [controllers.NewAccount, 'store']).as('signup')
+        router.post('login', [controllers.Sessions, 'store']).as('login')
       })
       .prefix('auth')
       .as('auth')
 
     router
       .group(() => {
-        router.get('profile', [controllers.Profile, 'show'])
-        router.post('logout', [controllers.AccessTokens, 'destroy'])
+        router.get('profile', [controllers.Profile, 'show']).as('profile')
+        router.post('logout', [controllers.Sessions, 'destroy']).as('logout')
       })
       .prefix('account')
-      .as('profile')
+      .as('account')
       .use(middleware.auth())
   })
   .prefix('/api/v1')

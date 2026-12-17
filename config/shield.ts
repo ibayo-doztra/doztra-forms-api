@@ -1,93 +1,48 @@
 import { defineConfig } from '@adonisjs/shield'
 
+/**
+ * En-têtes de sécurité de l'API (PRD D17). L'API ne renvoie que du JSON : rien ne doit y être
+ * chargé, exécuté ni encadré. Les en-têtes des pages du site sont posés par le relais.
+ */
 const shieldConfig = defineConfig({
-  /**
-   * Configure CSP policies for your app. Refer documentation
-   * to learn more.
-   */
   csp: {
-    /**
-     * Enable the Content-Security-Policy header.
-     */
-    enabled: false,
-
-    /**
-     * Per-resource CSP directives.
-     */
-    directives: {},
-
-    /**
-     * Report violations without blocking resources.
-     */
+    enabled: true,
+    directives: {
+      defaultSrc: [`'none'`],
+      frameAncestors: [`'none'`],
+      baseUri: [`'none'`],
+      formAction: [`'none'`],
+    },
     reportOnly: false,
   },
 
   /**
-   * Configure CSRF protection options. Refer documentation
-   * to learn more.
+   * Jeton XSRF non activé : la protection CSRF repose sur le cookie SameSite=Lax, le middleware
+   * verify_origin (Origin et Sec-Fetch-Site) et le refus des corps ni JSON ni multipart (E0-06).
    */
   csrf: {
-    /**
-     * Enable CSRF token verification for state-changing requests.
-     */
     enabled: false,
-
-    /**
-     * Route patterns to exclude from CSRF checks.
-     * Useful for external webhooks or API endpoints.
-     */
     exceptRoutes: [],
-
-    /**
-     * Expose an encrypted XSRF-TOKEN cookie for frontend HTTP clients.
-     */
-    enableXsrfCookie: true,
-
-    /**
-     * HTTP methods protected by CSRF validation.
-     */
+    enableXsrfCookie: false,
     methods: ['POST', 'PUT', 'PATCH', 'DELETE'],
   },
 
-  /**
-   * Control how your website should be embedded inside
-   * iframes.
-   */
   xFrame: {
-    /**
-     * Enable the X-Frame-Options header.
-     */
     enabled: true,
-
-    /**
-     * Block all framing attempts. Default value is DENY.
-     */
     action: 'DENY',
   },
 
   /**
-   * Force browser to always use HTTPS.
+   * Ignoré par les navigateurs en http (dev) ; sans includeSubDomains tant que tous les
+   * sous-domaines ne sont pas en https.
    */
   hsts: {
-    /**
-     * Enable the Strict-Transport-Security header.
-     */
     enabled: true,
-
-    /**
-     * HSTS policy duration remembered by browsers.
-     */
     maxAge: '180 days',
+    includeSubDomains: false,
   },
 
-  /**
-   * Disable browsers from sniffing content types and rely only
-   * on the response content-type header.
-   */
   contentTypeSniffing: {
-    /**
-     * Enable X-Content-Type-Options: nosniff.
-     */
     enabled: true,
   },
 })

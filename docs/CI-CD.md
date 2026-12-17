@@ -25,7 +25,7 @@ commit** (pas de squash, pour garder `develop` et `main` alignés).
 | --- | --- | --- |
 | `lint` | ci.yml | ESLint + Prettier (`--check`) |
 | `typecheck` | ci.yml | `tsc --noEmit` ; le code généré `.adonisjs/` committé est à jour |
-| `tests` | ci.yml | `npm test` : suites Japa `unit` et `functional` (HTTP réel), service PostgreSQL 17 |
+| `tests` | ci.yml | `npm test` : suites Japa `unit` et `functional` (HTTP réel), service PostgreSQL 18 |
 | `e2e` | ci.yml | Build de production (`node ace build`), migrations, démarrage de `bin/server.js`, puis `scripts/e2e-smoke.sh` |
 | `security` | ci.yml | `npm audit --omit=dev --audit-level=high`, `npm audit signatures`, gitleaks (secrets), absence de Supabase/Lovable dans le code |
 | `dependency-review` | ci.yml (PR) | Refuse une dépendance ajoutée avec une vulnérabilité `high`+ |

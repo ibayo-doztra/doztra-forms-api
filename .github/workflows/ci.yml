@@ -1,11 +1,11 @@
-# Intégration continue : chaque PR vers develop ou main, et chaque push sur ces branches.
+# Intégration continue : chaque PR (quelle que soit sa cible), et chaque push sur develop et main.
 # Les noms de jobs servent de « status checks » obligatoires dans la protection des branches :
 # ne pas les renommer sans mettre à jour la protection (docs/CI-CD.md).
 name: CI
 
 on:
+  # Toutes les PR, y compris celles empilées sur une autre branche de ticket.
   pull_request:
-    branches: [develop, main]
   push:
     branches: [develop, main]
   workflow_dispatch:
@@ -25,8 +25,10 @@ env:
   HOST: 127.0.0.1
   LOG_LEVEL: warn
   APP_URL: http://127.0.0.1:3333
+  APP_ENV: dev
+  FRONTEND_URL: http://localhost:8080
   SESSION_DRIVER: memory
-  # Prêt pour E0-02 (PostgreSQL) ; tant que SQLite est utilisé, DB_DATABASE est un nom de fichier dans tmp/.
+  # PostgreSQL : service « postgres » des jobs tests et e2e.
   DB_HOST: 127.0.0.1
   DB_PORT: '5432'
   DB_USER: doztra
@@ -76,28 +78,28 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
       - name: Clé d'application éphémère
         run: echo "APP_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
-      - name: Le code généré (.adonisjs, database/schema.ts) est à jour
+      - name: Le code généré (.adonisjs) est à jour
         run: |
-          node ace list:routes > /dev/null
+          node ace codegen
           git diff --exit-code -- .adonisjs || {
-            echo "::error::.adonisjs n'est pas à jour : lancer 'node ace list:routes' (ou npm run dev) et committer."; exit 1; }
+            echo "::error::.adonisjs n'est pas à jour : lancer 'node ace codegen' et committer."; exit 1; }
+      - run: npm run typecheck
 
   tests:
     name: tests
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_USER: doztra
           POSTGRES_PASSWORD: doztra
           POSTGRES_DB: doztra_test
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U doztra" --health-interval 5s --health-timeout 5s --health-retries 10
+          --health-cmd "pg_isready -U doztra -d doztra_test" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -118,14 +120,19 @@ jobs:
     needs: [lint, typecheck]
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_USER: doztra
           POSTGRES_PASSWORD: doztra
           POSTGRES_DB: doztra_test
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U doztra" --health-interval 5s --health-timeout 5s --health-retries 10
+          --health-cmd "pg_isready -U doztra -d doztra_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # En production, FRONTEND_URL doit être en https (config/app.ts).
+      FRONTEND_URL: https://forms.example.test
+      # Comme en production : sessions en base.
+      SESSION_DRIVER: database
     # NODE_ENV=production seulement à l'exécution : au niveau du job, `npm ci` ignorerait les
     # devDependencies nécessaires à `node ace build`.
     steps:
@@ -141,9 +148,6 @@ jobs:
         run: npm ci --omit=dev
       - name: Clé d'application éphémère
         run: echo "APP_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
-      - name: Dossier de la base SQLite
-        working-directory: build
-        run: mkdir -p tmp
       - name: Migrations
         working-directory: build
         env:
@@ -156,7 +160,7 @@ jobs:
         run: |
           nohup node bin/server.js > server.log 2>&1 &
           for i in $(seq 1 30); do
-            curl -fsS "$APP_URL/" > /dev/null && exit 0
+            curl -fsS "$APP_URL/api/v1/health" > /dev/null && exit 0
             sleep 1
           done
           cat server.log; exit 1

@@ -53,10 +53,10 @@ Le projet sort du starter du kit `api`. Ce qui change dans les lots E0/E1 :
 
 | Aujourd'hui | Cible | Ticket |
 | --- | --- | --- |
-| SQLite (`better-sqlite3`, fichier dans `tmp/`) | PostgreSQL (`pg`), une base par environnement | E0-02 |
-| Garde par défaut `api` (jetons, `auth_access_tokens`) | Garde `web` (session par cookie, magasin en base) ; jetons retirés | E0-06 |
-| CORS configuré | Désactivé en production (même origine) | E0-03 |
-| `users` du kit (id entier) | `users` en UUID, fusion de `auth.users` + `profiles` | E1-01 |
+| ~~SQLite~~ | PostgreSQL 18 (`pg`) : bases `doztra_forms_db` et `doztra_test` (`docker-compose.yml`) | E0-02 ✓ |
+| ~~Jetons (`api`, `auth_access_tokens`)~~ | Garde `web` seule : cookie `doztra-session` httpOnly/SameSite=Lax/30 j, sessions en base marquées `user_id` ; `verify_origin` (Origin = `FRONTEND_URL`, pas de `cross-site`, corps JSON/multipart seulement) ; jeton XSRF non activé (redondant avec ces contrôles) | E0-06 ✓ |
+| ~~CORS ouvert en dev~~ | CORS désactivé partout ; `APP_ENV`, `FRONTEND_URL` (https en prod), `TRUSTED_PROXIES` (défaut `loopback`, exportés par `config/app.ts`) ; relais Nitro `devProxy` `/api` → `API_URL` (défaut `http://localhost:3333`) dans `../doztra-forms/vite.config.ts` | E0-03 ✓ |
+| ~~`users` du kit (id entier)~~ | `users` en UUID (citext, `google_id`, `email_verified_at`, `last_sign_in_at`) ; reste d'E1-01 : autres tables | E1-01 (partiel) |
 
 ## Règles non négociables
 
@@ -116,11 +116,14 @@ node ace migration:run      # applique les migrations et régénère database/sc
 node ace migration:rollback
 node ace make:controller forms      # idem make:model, make:validator, make:transformer, make:policy, make:migration
 node ace list:routes
+node ace codegen            # régénère .adonisjs (contrôleurs, registre Tuyau) : à committer, la CI vérifie
 node ace generate:key       # remplit APP_KEY dans .env
 ```
 
-Installation : copier `.env.example` en `.env`, `node ace generate:key`, puis
-`node ace migration:run`. Base locale (après E0-02) : `docker compose up -d postgres`.
+Installation : copier `.env.example` en `.env`, `node ace generate:key`,
+`docker compose up -d postgres` (crée `doztra_forms_db` et `doztra_test` ; port publié = `DB_PORT` du
+`.env`, sur `127.0.0.1` uniquement), puis `node ace migration:run`. Les tests utilisent
+`doztra_test` (`.env.test`) : un test échoue si la base courante n'est pas une base de test.
 
 ## Conventions (résumé — détail dans les skills)
 
@@ -140,7 +143,13 @@ Installation : copier `.env.example` en `.env`, `node ace generate:key`, puis
   `serialize(XTransformer.transform(model))` ; jamais un modèle Lucid brut.
 - **Middleware** (`start/kernel.ts`) : `force_json_response` force `Accept: application/json`
   (erreurs toujours en JSON) ; `silent_auth` sur toutes les routes ; `auth` exige la connexion.
+- **Erreurs** : `throw new BusinessException('message français', 4xx)` pour une erreur métier
+  (seul message renvoyé tel quel). Les autres messages vivent dans `app/exceptions/messages.ts`
+  (4xx par code puis statut, générique pour toute 5xx) ; ceux de validation dans
+  `start/validator.ts` (clé `règle` ou `champ.règle`). `app/exceptions/handler.ts` ne renvoie
+  jamais de pile, même en dev : le détail est dans le journal.
 - **Logique métier** dans `app/services` (soumission d'une réponse, statistiques, import).
+- **Helpers** (`#helpers/*`) : `sql.ts` (`escapeLike`, `containsPattern` pour toute recherche LIKE/ILIKE), `pagination.ts` (`paginationFields()` dans le validateur de la liste, `pageParams()`, 100 éléments max). ESLint refuse `request.all()/body()/only()/except()` passé à `create`/`merge`/… et toute chaîne interpolée ou concaténée dans `raw`/`rawQuery`/`whereRaw`/….
 - **Schéma de formulaire** : `app/validators/form_schema.ts` est l'équivalent VineJS de
   `../doztra-forms/src/lib/field-types.ts` (Zod). Toute évolution d'un type de champ se fait des
   deux côtés en même temps.

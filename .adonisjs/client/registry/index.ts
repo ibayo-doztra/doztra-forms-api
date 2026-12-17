@@ -8,29 +8,35 @@ export type { Route, Path } from './schema.d.ts'
 const placeholder: any = {}
 
 const routes = {
-  'auth.new_account.store': {
+  'health': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/health',
+    tokens: [[0,"api"],[0,"v1"],[0,"health"]],
+    types: placeholder as Registry['health']['types'],
+  },
+  'auth.signup': {
     methods: ["POST"],
     pattern: '/api/v1/auth/signup',
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"signup"]],
-    types: placeholder as Registry['auth.new_account.store']['types'],
+    types: placeholder as Registry['auth.signup']['types'],
   },
-  'auth.access_tokens.store': {
+  'auth.login': {
     methods: ["POST"],
     pattern: '/api/v1/auth/login',
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"login"]],
-    types: placeholder as Registry['auth.access_tokens.store']['types'],
+    types: placeholder as Registry['auth.login']['types'],
   },
-  'profile.profile.show': {
+  'account.profile': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/account/profile',
     tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"profile"]],
-    types: placeholder as Registry['profile.profile.show']['types'],
+    types: placeholder as Registry['account.profile']['types'],
   },
-  'profile.access_tokens.destroy': {
+  'account.logout': {
     methods: ["POST"],
     pattern: '/api/v1/account/logout',
     tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"logout"]],
-    types: placeholder as Registry['profile.access_tokens.destroy']['types'],
+    types: placeholder as Registry['account.logout']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 
