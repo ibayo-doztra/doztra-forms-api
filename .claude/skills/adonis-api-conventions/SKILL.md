@@ -76,6 +76,10 @@ router
 - Chaque route a un nom (`.as`) : les tests l'utilisent (`client.visit('forms.index')`) et le
   client typé du frontend aussi (`client.api.forms.index()`). Renommer une route casse la
   compilation du frontend : c'est voulu, corriger les deux côtés dans le même commit.
+- Chaque segment de nom est en **snake_case** (ou kebab-case), jamais en camelCase :
+  `.as('verify_email')`, `.as('from_template')`. Le client Tuyau convertit
+  `client.api.auth.verifyEmail` en `auth.verify_email` à l'exécution ; un nom camelCase passe le
+  typecheck mais n'est jamais trouvé. Vérifié par `tests/functional/route_names.spec.ts`.
 - Paramètre `:id` toujours validé comme UUID : `.where('id', router.matchers.uuid())`.
 - La liste complète des routes attendues est dans `docs/PRD.md` §7. Vérifier avec `node ace list:routes`.
 
