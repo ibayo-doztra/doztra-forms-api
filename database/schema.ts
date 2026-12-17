@@ -6,6 +6,8 @@
 
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
+import type { JsonObject, ResponseData } from '#types/json'
+import type { FormSchemaDocument } from '#types/form_schema'
 
 export class AuditLogSchema extends BaseModel {
   static $columns = ['action', 'actorEmail', 'actorId', 'createdAt', 'env', 'id', 'metadata', 'targetId', 'targetType'] as const
@@ -23,7 +25,7 @@ export class AuditLogSchema extends BaseModel {
   @column({ isPrimary: true })
   declare id: string
   @column()
-  declare metadata: any
+  declare metadata: JsonObject
   @column()
   declare targetId: string | null
   @column()
@@ -109,7 +111,7 @@ export class FormSchema extends BaseModel {
   @column()
   declare ownerId: string
   @column()
-  declare schema: any
+  declare schema: FormSchemaDocument
   @column()
   declare status: 'draft' | 'published'
   @column()
@@ -122,7 +124,7 @@ export class ResponseSchema extends BaseModel {
   static $columns = ['data', 'formId', 'id', 'submittedAt'] as const
   $columns = ResponseSchema.$columns
   @column()
-  declare data: any
+  declare data: ResponseData
   @column()
   declare formId: string
   @column({ isPrimary: true })

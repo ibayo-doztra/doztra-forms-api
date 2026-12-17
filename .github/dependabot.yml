@@ -10,6 +10,10 @@ updates:
       # Les montées de version majeures se font à la main, ticket dédié.
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+      # Versions partagées avec le frontend (types du registre Tuyau) : montées à la main, dans
+      # les deux dépôts en même temps.
+      - dependency-name: '@tuyau/core'
+      - dependency-name: '@adonisjs/http-server'
     groups:
       adonisjs:
         patterns: ['@adonisjs/*', '@japa/*', '@vinejs/*', '@tuyau/*']

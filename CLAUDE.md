@@ -148,6 +148,7 @@ Installation : copier `.env.example` en `.env`, `node ace generate:key`,
   (4xx par code puis statut, générique pour toute 5xx) ; ceux de validation dans
   `start/validator.ts` (clé `règle` ou `champ.règle`). `app/exceptions/handler.ts` ne renvoie
   jamais de pile, même en dev : le détail est dans le journal.
+- **Modèles** : `compose(XxxSchema, withUuid)` (`#models/mixins/with_uuid`, UUID attribué sauf s'il est fourni par l'import) ; formulaires d'un créateur via `Form.query().withScopes((s) => s.ownedBy(user))` ; colonnes JSONB typées par `schema_rules.ts` avec les types de `#types/*` (`FormSchemaDocument`, `ResponseData`, `JsonObject`) ; sections × niveaux du backoffice dans `#models/backoffice_permission` (`PERMISSION_KEYS`). `AuditLog` refuse toute modification ou suppression.
 - **Logique métier** dans `app/services` (soumission d'une réponse, statistiques, import).
 - **Helpers** (`#helpers/*`) : `sql.ts` (`escapeLike`, `containsPattern` pour toute recherche LIKE/ILIKE), `pagination.ts` (`paginationFields()` dans le validateur de la liste, `pageParams()`, 100 éléments max). ESLint refuse `request.all()/body()/only()/except()` passé à `create`/`merge`/… et toute chaîne interpolée ou concaténée dans `raw`/`rawQuery`/`whereRaw`/….
 - **Schéma de formulaire** : `app/validators/form_schema.ts` est l'équivalent VineJS de
