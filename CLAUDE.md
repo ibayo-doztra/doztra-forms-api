@@ -149,6 +149,7 @@ Installation : copier `.env.example` en `.env`, `node ace generate:key`,
   `start/validator.ts` (clé `règle` ou `champ.règle`). `app/exceptions/handler.ts` ne renvoie
   jamais de pile, même en dev : le détail est dans le journal.
 - **Logique métier** dans `app/services` (soumission d'une réponse, statistiques, import).
+- **Helpers** (`#helpers/*`) : `sql.ts` (`escapeLike`, `containsPattern` pour toute recherche LIKE/ILIKE), `pagination.ts` (`paginationFields()` dans le validateur de la liste, `pageParams()`, 100 éléments max). ESLint refuse `request.all()/body()/only()/except()` passé à `create`/`merge`/… et toute chaîne interpolée ou concaténée dans `raw`/`rawQuery`/`whereRaw`/….
 - **Schéma de formulaire** : `app/validators/form_schema.ts` est l'équivalent VineJS de
   `../doztra-forms/src/lib/field-types.ts` (Zod). Toute évolution d'un type de champ se fait des
   deux côtés en même temps.
