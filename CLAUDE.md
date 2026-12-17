@@ -56,7 +56,7 @@ Le projet sort du starter du kit `api`. Ce qui change dans les lots E0/E1 :
 | ~~SQLite~~ | PostgreSQL 18 (`pg`) : bases `doztra_forms_db` et `doztra_test` (`docker-compose.yml`) | E0-02 ✓ |
 | ~~Jetons (`api`, `auth_access_tokens`)~~ | Garde `web` seule : cookie `doztra-session` httpOnly/SameSite=Lax/30 j, sessions en base marquées `user_id` ; `verify_origin` (Origin = `FRONTEND_URL`, pas de `cross-site`, corps JSON/multipart seulement) ; jeton XSRF non activé (redondant avec ces contrôles) | E0-06 ✓ |
 | ~~CORS ouvert en dev~~ | CORS désactivé partout ; `APP_ENV`, `FRONTEND_URL` (https en prod), `TRUSTED_PROXIES` (défaut `loopback`, exportés par `config/app.ts`) ; relais Nitro `devProxy` `/api` → `API_URL` (défaut `http://localhost:3333`) dans `../doztra-forms/vite.config.ts` | E0-03 ✓ |
-| ~~`users` du kit (id entier)~~ | `users` en UUID (citext, `google_id`, `email_verified_at`, `last_sign_in_at`) ; reste d'E1-01 : autres tables | E1-01 (partiel) |
+| ~~`users` du kit (id entier)~~ | Toutes les tables du PRD §6 en UUID (`users`, `sessions`, `email_verification_tokens`, `forms`, `form_secrets`, `responses`, `user_roles`, `backoffice_permissions`, `audit_logs`) ; enums natifs typés dans `schema_rules.ts` ; JSONB typés avec les modèles (E1-02) | E1-01 ✓ |
 
 ## Règles non négociables
 
