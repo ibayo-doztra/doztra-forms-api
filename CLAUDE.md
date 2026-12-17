@@ -55,7 +55,7 @@ Le projet sort du starter du kit `api`. Ce qui change dans les lots E0/E1 :
 | --- | --- | --- |
 | ~~SQLite~~ | PostgreSQL 17 (`pg`) : bases `doztra_dev` et `doztra_test` (`docker-compose.yml`) | E0-02 ✓ |
 | Garde par défaut `api` (jetons, `auth_access_tokens`) | Garde `web` (session par cookie, magasin en base) ; jetons retirés | E0-06 |
-| CORS configuré | Désactivé en production (même origine) | E0-03 |
+| ~~CORS ouvert en dev~~ | CORS désactivé partout ; `APP_ENV`, `FRONTEND_URL` (https en prod), `TRUSTED_PROXIES` (défaut `loopback`, exportés par `config/app.ts`) ; relais Nitro `devProxy` `/api` → `API_URL` (défaut `http://localhost:3333`) dans `../doztra-forms/vite.config.ts` | E0-03 ✓ |
 | `users` du kit (id entier) | `users` en UUID, fusion de `auth.users` + `profiles` | E1-01 |
 
 ## Règles non négociables

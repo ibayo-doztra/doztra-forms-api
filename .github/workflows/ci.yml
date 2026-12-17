@@ -25,6 +25,8 @@ env:
   HOST: 127.0.0.1
   LOG_LEVEL: warn
   APP_URL: http://127.0.0.1:3333
+  APP_ENV: dev
+  FRONTEND_URL: http://localhost:8080
   SESSION_DRIVER: memory
   # PostgreSQL : service « postgres » des jobs tests et e2e.
   DB_HOST: 127.0.0.1
@@ -126,6 +128,9 @@ jobs:
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U doztra" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # En production, FRONTEND_URL doit être en https (config/app.ts).
+      FRONTEND_URL: https://forms.example.test
     # NODE_ENV=production seulement à l'exécution : au niveau du job, `npm ci` ignorerait les
     # devDependencies nécessaires à `node ace build`.
     steps:
