@@ -1,5 +1,5 @@
 # Base PostgreSQL de développement et de test (une base par environnement : doztra_forms_db, doztra_test).
-# Usage : docker compose up -d postgres
+# Usage : docker compose up -d postgres mailpit
 # Le port publié suit DB_PORT du fichier .env (lu par docker compose) et n'écoute que sur 127.0.0.1.
 services:
   postgres:
@@ -19,6 +19,17 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # Capture des emails en dev (aucun envoi réel) : SMTP sur SMTP_PORT, interface sur MAILPIT_UI_PORT.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    environment:
+      # Accepte n'importe quels identifiants SMTP, pour tester une configuration de production.
+      MP_SMTP_AUTH_ACCEPT_ANY: '1'
+      MP_SMTP_AUTH_ALLOW_INSECURE: '1'
+    ports:
+      - '127.0.0.1:${SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025'
 
 volumes:
   pgdata:

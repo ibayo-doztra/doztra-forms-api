@@ -1,19 +1,21 @@
 import vine from '@vinejs/vine'
+import { strongPasswordRule } from '#validators/rules/password_strength'
 
 /**
- * Shared rules for email and password.
+ * Règles communes : email et mot de passe (PRD S1 : 8 caractères au moins).
  */
-const email = () => vine.string().email().maxLength(254)
-const password = () => vine.string().minLength(8).maxLength(32)
+const email = () => vine.string().trim().email().maxLength(254)
+const password = () => vine.string().minLength(8).maxLength(128)
 
 /**
- * Validator to use when performing self-signup
+ * Inscription : email libre (citext, donc insensible à la casse), mot de passe ni trop court ni
+ * trop courant, confirmation identique.
  */
 export const signupValidator = vine.create({
-  fullName: vine.string().nullable(),
+  fullName: vine.string().trim().maxLength(120).nullable(),
   email: email().unique({ table: 'users', column: 'email' }),
-  password: password(),
-  passwordConfirmation: password().sameAs('password'),
+  password: password().use(strongPasswordRule()),
+  passwordConfirmation: vine.string().sameAs('password'),
 })
 
 /**

@@ -123,7 +123,7 @@ node ace generate:key       # remplit APP_KEY dans .env
 ```
 
 Installation : copier `.env.example` en `.env`, `node ace generate:key`,
-`docker compose up -d postgres` (crée `doztra_forms_db` et `doztra_test` ; port publié = `DB_PORT` du
+`docker compose up -d postgres mailpit` (crée `doztra_forms_db` et `doztra_test` ; port publié = `DB_PORT` du
 `.env`, sur `127.0.0.1` uniquement), puis `node ace migration:run`. Les tests utilisent
 `doztra_test` (`.env.test`) : un test échoue si la base courante n'est pas une base de test.
 
@@ -152,6 +152,7 @@ Installation : copier `.env.example` en `.env`, `node ace generate:key`,
   jamais de pile, même en dev : le détail est dans le journal.
 - **Modèles** : `compose(XxxSchema, withUuid)` (`#models/mixins/with_uuid`, UUID attribué sauf s'il est fourni par l'import) ; formulaires d'un créateur via `Form.query().withScopes((s) => s.ownedBy(user))` ; colonnes JSONB typées par `schema_rules.ts` avec les types de `#types/*` (`FormSchemaDocument`, `ResponseData`, `JsonObject`) ; sections × niveaux du backoffice dans `#models/backoffice_permission` (`PERMISSION_KEYS`). `AuditLog` refuse toute modification ou suppression.
 - **Audit** : uniquement via `AuditService.log(entry, trx)` dans la transaction de l'écriture ; rôles via `RoleService.grant` (`users.role.grant`).
+- **Emails** : `@adonisjs/mail` (SMTP) en file (`mail.sendLater`) ; un échec est journalisé (`start/events.ts`) sans faire échouer la requête. Dev : Mailpit (`docker-compose.yml`, interface sur `MAILPIT_UI_PORT`). Tests : `mail.fake()` global (`tests/bootstrap.ts`). En production, SMTP complet obligatoire au démarrage (`config/mail.ts`).
 - **Logique métier** dans `app/services` (soumission d'une réponse, statistiques, import).
 - **Helpers** (`#helpers/*`) : `sql.ts` (`escapeLike`, `containsPattern` pour toute recherche LIKE/ILIKE), `pagination.ts` (`paginationFields()` dans le validateur de la liste, `pageParams()`, 100 éléments max). ESLint refuse `request.all()/body()/only()/except()` passé à `create`/`merge`/… et toute chaîne interpolée ou concaténée dans `raw`/`rawQuery`/`whereRaw`/….
 - **Schéma de formulaire** : `app/validators/form_schema.ts` est l'équivalent VineJS de

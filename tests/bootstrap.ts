@@ -41,7 +41,14 @@ export const plugins: Config['plugins'] = [
  * The teardown functions are executed after all the tests
  */
 export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
-  setup: [() => testUtils.db().migrate()],
+  setup: [
+    () => testUtils.db().migrate(),
+    // Aucun email réel pendant les tests : chaque test peut rappeler mail.fake() pour en lire.
+    async () => {
+      const { default: mail } = await import('@adonisjs/mail/services/main')
+      mail.fake()
+    },
+  ],
   teardown: [],
 }
 

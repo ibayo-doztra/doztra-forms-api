@@ -63,6 +63,7 @@ vine.messagesProvider = new SimpleMessagesProvider(
     'notEmpty': 'Le champ {{ field }} ne doit pas être vide.',
     'database.unique': 'Cette valeur du champ {{ field }} est déjà utilisée.',
     'email.database.unique': 'Un compte existe déjà avec cet email. Connectez-vous.',
+    'passwordConfirmation.sameAs': 'La confirmation ne correspond pas au mot de passe.',
   },
   {
     email: 'email',
