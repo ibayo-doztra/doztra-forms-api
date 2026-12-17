@@ -11,7 +11,6 @@ test.group('database', () => {
   })
 
   test('ne tourne jamais sur la base de développement', ({ assert }) => {
-    assert.notEqual(env.get('DB_DATABASE'), 'doztra_dev')
     assert.match(env.get('DB_DATABASE'), /test/)
   })
 })
