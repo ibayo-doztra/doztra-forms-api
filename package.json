@@ -18,6 +18,7 @@
     "typecheck": "tsc --noEmit"
   },
   "imports": {
+    "#commands/*": "./commands/*.js",
     "#controllers/*": "./app/controllers/*.js",
     "#exceptions/*": "./app/exceptions/*.js",
     "#helpers/*": "./app/helpers/*.js",
@@ -29,6 +30,7 @@
     "#generated/*": "./.adonisjs/server/*.js",
     "#middleware/*": "./app/middleware/*.js",
     "#transformers/*": "./app/transformers/*.js",
+    "#types/*": "./app/types/*.js",
     "#validators/*": "./app/validators/*.js",
     "#providers/*": "./providers/*.js",
     "#policies/*": "./app/policies/*.js",

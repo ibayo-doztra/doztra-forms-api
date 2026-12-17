@@ -56,7 +56,7 @@ Le projet sort du starter du kit `api`. Ce qui change dans les lots E0/E1 :
 | ~~SQLite~~ | PostgreSQL 18 (`pg`) : bases `doztra_forms_db` et `doztra_test` (`docker-compose.yml`) | E0-02 ✓ |
 | ~~Jetons (`api`, `auth_access_tokens`)~~ | Garde `web` seule : cookie `doztra-session` httpOnly/SameSite=Lax/30 j, sessions en base marquées `user_id` ; `verify_origin` (Origin = `FRONTEND_URL`, pas de `cross-site`, corps JSON/multipart seulement) ; jeton XSRF non activé (redondant avec ces contrôles) | E0-06 ✓ |
 | ~~CORS ouvert en dev~~ | CORS désactivé partout ; `APP_ENV`, `FRONTEND_URL` (https en prod), `TRUSTED_PROXIES` (défaut `loopback`, exportés par `config/app.ts`) ; relais Nitro `devProxy` `/api` → `API_URL` (défaut `http://localhost:3333`) dans `../doztra-forms/vite.config.ts` | E0-03 ✓ |
-| ~~`users` du kit (id entier)~~ | `users` en UUID (citext, `google_id`, `email_verified_at`, `last_sign_in_at`) ; reste d'E1-01 : autres tables | E1-01 (partiel) |
+| ~~`users` du kit (id entier)~~ | Toutes les tables du PRD §6 en UUID (`users`, `sessions`, `email_verification_tokens`, `forms`, `form_secrets`, `responses`, `user_roles`, `backoffice_permissions`, `audit_logs`) ; enums natifs typés dans `schema_rules.ts` ; JSONB typés avec les modèles (E1-02) | E1-01 ✓ |
 
 ## Règles non négociables
 
@@ -114,6 +114,8 @@ npm run build && npm start  # build dans ./build
 
 node ace migration:run      # applique les migrations et régénère database/schema.ts
 node ace migration:rollback
+node ace db:seed             # données de démo (dev) : createur@example.com et superadmin@example.com, mot de passe motdepasse-demo
+node ace make:superadmin <email>   # accorde le rôle super-admin à un compte existant (tracé dans l'audit)
 node ace make:controller forms      # idem make:model, make:validator, make:transformer, make:policy, make:migration
 node ace list:routes
 node ace codegen            # régénère .adonisjs (contrôleurs, registre Tuyau) : à committer, la CI vérifie
@@ -148,6 +150,8 @@ Installation : copier `.env.example` en `.env`, `node ace generate:key`,
   (4xx par code puis statut, générique pour toute 5xx) ; ceux de validation dans
   `start/validator.ts` (clé `règle` ou `champ.règle`). `app/exceptions/handler.ts` ne renvoie
   jamais de pile, même en dev : le détail est dans le journal.
+- **Modèles** : `compose(XxxSchema, withUuid)` (`#models/mixins/with_uuid`, UUID attribué sauf s'il est fourni par l'import) ; formulaires d'un créateur via `Form.query().withScopes((s) => s.ownedBy(user))` ; colonnes JSONB typées par `schema_rules.ts` avec les types de `#types/*` (`FormSchemaDocument`, `ResponseData`, `JsonObject`) ; sections × niveaux du backoffice dans `#models/backoffice_permission` (`PERMISSION_KEYS`). `AuditLog` refuse toute modification ou suppression.
+- **Audit** : uniquement via `AuditService.log(entry, trx)` dans la transaction de l'écriture ; rôles via `RoleService.grant` (`users.role.grant`).
 - **Logique métier** dans `app/services` (soumission d'une réponse, statistiques, import).
 - **Helpers** (`#helpers/*`) : `sql.ts` (`escapeLike`, `containsPattern` pour toute recherche LIKE/ILIKE), `pagination.ts` (`paginationFields()` dans le validateur de la liste, `pageParams()`, 100 éléments max). ESLint refuse `request.all()/body()/only()/except()` passé à `create`/`merge`/… et toute chaîne interpolée ou concaténée dans `raw`/`rawQuery`/`whereRaw`/….
 - **Schéma de formulaire** : `app/validators/form_schema.ts` est l'équivalent VineJS de
