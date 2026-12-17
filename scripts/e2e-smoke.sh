@@ -53,7 +53,7 @@ expect 200 'déconnexion' -X POST "$API/account/logout" -H "Authorization: Beare
 expect 401 'profil après déconnexion' "$API/account/profile" -H "Authorization: Bearer $TOKEN"
 
 expect 404 'route inconnue' "$API/inexistante"
-if echo "$BODY" | grep -qiE 'stack|sqlite|select |at .*\.js'; then
+if echo "$BODY" | grep -qiE 'stack|sqlite|postgres|relation "|select |at .*\.js'; then
   echo "FAIL une erreur expose des détails internes"; FAILURES=$((FAILURES + 1))
 fi
 
