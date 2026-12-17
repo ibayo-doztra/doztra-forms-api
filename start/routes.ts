@@ -23,10 +23,10 @@ router
       .group(() => {
         router.post('signup', [controllers.NewAccount, 'store']).as('signup')
         router.post('login', [controllers.Sessions, 'store']).as('login')
-        router.post('verify-email', [controllers.EmailVerifications, 'store']).as('verifyEmail')
+        router.post('verify-email', [controllers.EmailVerifications, 'store']).as('verify_email')
         router
           .post('resend-verification', [controllers.EmailVerifications, 'resend'])
-          .as('resendVerification')
+          .as('resend_verification')
       })
       .prefix('auth')
       .as('auth')

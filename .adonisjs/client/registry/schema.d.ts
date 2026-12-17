@@ -47,7 +47,7 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/sessions_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'auth.verifyEmail': {
+  'auth.verify_email': {
     methods: ["POST"]
     pattern: '/api/v1/auth/verify-email'
     types: {
@@ -60,7 +60,7 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'auth.resendVerification': {
+  'auth.resend_verification': {
     methods: ["POST"]
     pattern: '/api/v1/auth/resend-verification'
     types: {

@@ -131,7 +131,7 @@ Installation : copier `.env.example` en `.env`, `node ace generate:key`,
 
 - **Routes** (`start/routes.ts`) : préfixe `/api/v1`, contrôleurs via `controllers.X` de
   `#generated/controllers` (pas d'import direct), chaque route nommée (`.as(...)`) : le nom donne
-  l'appel côté client Tuyau.
+  l'appel côté client Tuyau. Segments de nom en snake_case, jamais en camelCase (`.as('verify_email')` → `client.api.auth.verifyEmail`) : le client Tuyau ne trouve pas un nom camelCase à l'exécution ; vérifié par `tests/functional/route_names.spec.ts`.
 - **Code généré, ne pas éditer** : `.adonisjs/` (index des contrôleurs et registre Tuyau,
   régénérés par les hooks `init` d'`adonisrc.ts`) et `database/schema.ts` (régénéré après les
   migrations). Les modèles **étendent la classe de schéma générée**
