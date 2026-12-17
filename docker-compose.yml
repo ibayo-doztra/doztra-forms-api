@@ -1,0 +1,23 @@
+# Base PostgreSQL de développement et de test (une base par environnement : doztra_dev, doztra_test).
+# Usage : docker compose up -d postgres
+# Le port publié suit DB_PORT du fichier .env (lu par docker compose) et n'écoute que sur 127.0.0.1.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${DB_USER:-doztra}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-doztra}
+      POSTGRES_DB: ${DB_DATABASE:-doztra_dev}
+    ports:
+      - '127.0.0.1:${DB_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
