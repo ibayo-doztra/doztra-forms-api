@@ -6,6 +6,8 @@ export interface ApiDefinition {
   auth: {
     signup: typeof routes['auth.signup']
     login: typeof routes['auth.login']
+    verifyEmail: typeof routes['auth.verifyEmail']
+    resendVerification: typeof routes['auth.resendVerification']
   }
   account: {
     profile: typeof routes['account.profile']

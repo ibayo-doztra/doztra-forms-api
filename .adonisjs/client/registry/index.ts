@@ -26,6 +26,18 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"login"]],
     types: placeholder as Registry['auth.login']['types'],
   },
+  'auth.verifyEmail': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/verify-email',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"verify-email"]],
+    types: placeholder as Registry['auth.verifyEmail']['types'],
+  },
+  'auth.resendVerification': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/resend-verification',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"resend-verification"]],
+    types: placeholder as Registry['auth.resendVerification']['types'],
+  },
   'account.profile': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/account/profile',

@@ -47,6 +47,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/sessions_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'auth.verifyEmail': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/verify-email'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/email_verification').verifyEmailValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/email_verification').verifyEmailValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'auth.resendVerification': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/resend-verification'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/email_verification').resendVerificationValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/email_verification').resendVerificationValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['resend']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['resend']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['resend']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'account.profile': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/account/profile'

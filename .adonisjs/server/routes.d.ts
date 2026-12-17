@@ -7,6 +7,8 @@ export type ScannedRoutes = {
     'health': { paramsTuple?: []; params?: {} }
     'auth.signup': { paramsTuple?: []; params?: {} }
     'auth.login': { paramsTuple?: []; params?: {} }
+    'auth.verifyEmail': { paramsTuple?: []; params?: {} }
+    'auth.resendVerification': { paramsTuple?: []; params?: {} }
     'account.profile': { paramsTuple?: []; params?: {} }
     'account.logout': { paramsTuple?: []; params?: {} }
   }
@@ -21,6 +23,8 @@ export type ScannedRoutes = {
   POST: {
     'auth.signup': { paramsTuple?: []; params?: {} }
     'auth.login': { paramsTuple?: []; params?: {} }
+    'auth.verifyEmail': { paramsTuple?: []; params?: {} }
+    'auth.resendVerification': { paramsTuple?: []; params?: {} }
     'account.logout': { paramsTuple?: []; params?: {} }
   }
 }

@@ -62,7 +62,15 @@ if [ -n "${MAILPIT_URL:-}" ]; then
   else
     echo "FAIL email de confirmation absent ou sans lien"; FAILURES=$((FAILURES + 1))
   fi
+  TOKEN=$(echo "$MAIL_TEXT" | sed -n 's/.*token=\([A-Za-z0-9_-]*\).*/\1/p' | head -1)
+  expect 204 'confirmation de l’adresse' -X POST "$API/auth/verify-email" \
+    -H 'Content-Type: application/json' -d "{\"token\":\"$TOKEN\"}"
+  expect 400 'lien de confirmation déjà utilisé' -X POST "$API/auth/verify-email" \
+    -H 'Content-Type: application/json' -d "{\"token\":\"$TOKEN\"}"
 fi
+expect 202 'renvoi de confirmation (réponse identique pour un email inconnu)' -X POST \
+  "$API/auth/resend-verification" -H 'Content-Type: application/json' \
+  -d '{"email":"inconnu-e2e@example.com"}'
 
 expect 400 'connexion avec un mauvais mot de passe' -X POST "$API/auth/login" \
   -H 'Content-Type: application/json' -d "{\"email\":\"$EMAIL\",\"password\":\"mauvais\"}"
