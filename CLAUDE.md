@@ -114,6 +114,7 @@ npm run build && npm start  # build dans ./build
 
 node ace migration:run      # applique les migrations et régénère database/schema.ts
 node ace migration:rollback
+node ace db:seed             # données de démo (dev) : createur@example.com et superadmin@example.com, mot de passe motdepasse-demo
 node ace make:controller forms      # idem make:model, make:validator, make:transformer, make:policy, make:migration
 node ace list:routes
 node ace codegen            # régénère .adonisjs (contrôleurs, registre Tuyau) : à committer, la CI vérifie
