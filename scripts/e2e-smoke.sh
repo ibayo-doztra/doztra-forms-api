@@ -52,6 +52,13 @@ expect 200 'profil authentifié' "$API/account/profile" -H "Authorization: Beare
 expect 200 'déconnexion' -X POST "$API/account/logout" -H "Authorization: Bearer $TOKEN"
 expect 401 'profil après déconnexion' "$API/account/profile" -H "Authorization: Bearer $TOKEN"
 
+if curl -sS -o /dev/null -D - -X OPTIONS "$API/auth/login" -H 'Origin: https://attaquant.example' \
+  -H 'Access-Control-Request-Method: POST' | grep -qi '^access-control-allow-origin'; then
+  echo "FAIL CORS : une origine tierce est autorisée"; FAILURES=$((FAILURES + 1))
+else
+  echo "ok   aucune origine tierce autorisée (CORS)"
+fi
+
 expect 404 'route inconnue' "$API/inexistante"
 if ! json "$BODY" 'd.errors[0].message' | grep -q 'Ressource introuvable.'; then
   echo "FAIL le message de 404 n'est pas en français : $BODY"; FAILURES=$((FAILURES + 1))
