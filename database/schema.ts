@@ -7,6 +7,130 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class AuditLogSchema extends BaseModel {
+  static $columns = ['action', 'actorEmail', 'actorId', 'createdAt', 'env', 'id', 'metadata', 'targetId', 'targetType'] as const
+  $columns = AuditLogSchema.$columns
+  @column()
+  declare action: string
+  @column()
+  declare actorEmail: string | null
+  @column()
+  declare actorId: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare env: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare metadata: any
+  @column()
+  declare targetId: string | null
+  @column()
+  declare targetType: string | null
+}
+
+export class BackofficePermissionSchema extends BaseModel {
+  static $columns = ['auditDelete', 'auditRead', 'auditWrite', 'formsDelete', 'formsRead', 'formsWrite', 'responsesDelete', 'responsesRead', 'responsesWrite', 'statsDelete', 'statsRead', 'statsWrite', 'updatedAt', 'updatedBy', 'userId', 'usersDelete', 'usersRead', 'usersWrite'] as const
+  $columns = BackofficePermissionSchema.$columns
+  @column()
+  declare auditDelete: boolean
+  @column()
+  declare auditRead: boolean
+  @column()
+  declare auditWrite: boolean
+  @column()
+  declare formsDelete: boolean
+  @column()
+  declare formsRead: boolean
+  @column()
+  declare formsWrite: boolean
+  @column()
+  declare responsesDelete: boolean
+  @column()
+  declare responsesRead: boolean
+  @column()
+  declare responsesWrite: boolean
+  @column()
+  declare statsDelete: boolean
+  @column()
+  declare statsRead: boolean
+  @column()
+  declare statsWrite: boolean
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare updatedBy: string | null
+  @column({ isPrimary: true })
+  declare userId: string
+  @column()
+  declare usersDelete: boolean
+  @column()
+  declare usersRead: boolean
+  @column()
+  declare usersWrite: boolean
+}
+
+export class EmailVerificationTokenSchema extends BaseModel {
+  static $columns = ['createdAt', 'expiresAt', 'hash', 'id', 'userId'] as const
+  $columns = EmailVerificationTokenSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column()
+  declare hash: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare userId: string
+}
+
+export class FormSecretSchema extends BaseModel {
+  static $columns = ['accessPassword', 'formId', 'updatedAt'] as const
+  $columns = FormSecretSchema.$columns
+  @column()
+  declare accessPassword: string
+  @column({ isPrimary: true })
+  declare formId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class FormSchema extends BaseModel {
+  static $columns = ['createdAt', 'description', 'id', 'ownerId', 'schema', 'status', 'title', 'updatedAt'] as const
+  $columns = FormSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare description: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare ownerId: string
+  @column()
+  declare schema: any
+  @column()
+  declare status: 'draft' | 'published'
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class ResponseSchema extends BaseModel {
+  static $columns = ['data', 'formId', 'id', 'submittedAt'] as const
+  $columns = ResponseSchema.$columns
+  @column()
+  declare data: any
+  @column()
+  declare formId: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column.dateTime()
+  declare submittedAt: DateTime
+}
+
 export class SessionSchema extends BaseModel {
   static $columns = ['data', 'expiresAt', 'id', 'userId'] as const
   $columns = SessionSchema.$columns
@@ -18,6 +142,21 @@ export class SessionSchema extends BaseModel {
   declare id: string
   @column()
   declare userId: string | null
+}
+
+export class UserRoleSchema extends BaseModel {
+  static $columns = ['createdAt', 'grantedBy', 'id', 'role', 'userId'] as const
+  $columns = UserRoleSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare grantedBy: string | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare role: 'superadmin' | 'backoffice'
+  @column()
+  declare userId: string
 }
 
 export class UserSchema extends BaseModel {
