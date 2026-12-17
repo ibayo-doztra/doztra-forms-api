@@ -1,11 +1,11 @@
-# Intégration continue : chaque PR vers develop ou main, et chaque push sur ces branches.
+# Intégration continue : chaque PR (quelle que soit sa cible), et chaque push sur develop et main.
 # Les noms de jobs servent de « status checks » obligatoires dans la protection des branches :
 # ne pas les renommer sans mettre à jour la protection (docs/CI-CD.md).
 name: CI
 
 on:
+  # Toutes les PR, y compris celles empilées sur une autre branche de ticket.
   pull_request:
-    branches: [develop, main]
   push:
     branches: [develop, main]
   workflow_dispatch:
