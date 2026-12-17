@@ -142,6 +142,11 @@ Installation : copier `.env.example` en `.env`, `node ace generate:key`,
   `serialize(XTransformer.transform(model))` ; jamais un modèle Lucid brut.
 - **Middleware** (`start/kernel.ts`) : `force_json_response` force `Accept: application/json`
   (erreurs toujours en JSON) ; `silent_auth` sur toutes les routes ; `auth` exige la connexion.
+- **Erreurs** : `throw new BusinessException('message français', 4xx)` pour une erreur métier
+  (seul message renvoyé tel quel). Les autres messages vivent dans `app/exceptions/messages.ts`
+  (4xx par code puis statut, générique pour toute 5xx) ; ceux de validation dans
+  `start/validator.ts` (clé `règle` ou `champ.règle`). `app/exceptions/handler.ts` ne renvoie
+  jamais de pile, même en dev : le détail est dans le journal.
 - **Logique métier** dans `app/services` (soumission d'une réponse, statistiques, import).
 - **Schéma de formulaire** : `app/validators/form_schema.ts` est l'équivalent VineJS de
   `../doztra-forms/src/lib/field-types.ts` (Zod). Toute évolution d'un type de champ se fait des
