@@ -1,0 +1,12 @@
+node_modules
+build
+tmp
+.env
+.env.*
+!.env.example
+.git
+.github
+.claude
+docs
+coverage
+*.md

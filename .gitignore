@@ -1,0 +1,32 @@
+# Dependencies and AdonisJS build
+node_modules
+build
+tmp/*
+!tmp/.gitkeep
+
+# Secrets et déploiement (le dépôt est public : rien sur la topologie du serveur)
+deploy.sh
+docker-compose.prod.yml
+# Copies locales venues de ../doztra-forms (décrivent l'hébergement) : jamais publiées ici
+docs/PRD.md
+docs/BACKLOG.md
+.claude/skills/hostinger-vps-deployment/
+.env
+.env.local
+.env.production.local
+.env.development.local
+
+# Frontend assets compiled code
+public/assets
+
+# Build tools specific
+npm-debug.log
+yarn-error.log
+
+# Editors specific
+.fleet
+.idea
+.vscode
+
+# Platform specific
+.DS_Store
