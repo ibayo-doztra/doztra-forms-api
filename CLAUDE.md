@@ -53,7 +53,7 @@ Le projet sort du starter du kit `api`. Ce qui change dans les lots E0/E1 :
 
 | Aujourd'hui | Cible | Ticket |
 | --- | --- | --- |
-| ~~SQLite~~ | PostgreSQL 17 (`pg`) : bases `doztra_dev` et `doztra_test` (`docker-compose.yml`) | E0-02 ✓ |
+| ~~SQLite~~ | PostgreSQL 18 (`pg`) : bases `doztra_forms_db` et `doztra_test` (`docker-compose.yml`) | E0-02 ✓ |
 | Garde par défaut `api` (jetons, `auth_access_tokens`) | Garde `web` (session par cookie, magasin en base) ; jetons retirés | E0-06 |
 | ~~CORS ouvert en dev~~ | CORS désactivé partout ; `APP_ENV`, `FRONTEND_URL` (https en prod), `TRUSTED_PROXIES` (défaut `loopback`, exportés par `config/app.ts`) ; relais Nitro `devProxy` `/api` → `API_URL` (défaut `http://localhost:3333`) dans `../doztra-forms/vite.config.ts` | E0-03 ✓ |
 | `users` du kit (id entier) | `users` en UUID, fusion de `auth.users` + `profiles` | E1-01 |
@@ -120,7 +120,7 @@ node ace generate:key       # remplit APP_KEY dans .env
 ```
 
 Installation : copier `.env.example` en `.env`, `node ace generate:key`,
-`docker compose up -d postgres` (crée `doztra_dev` et `doztra_test` ; port publié = `DB_PORT` du
+`docker compose up -d postgres` (crée `doztra_forms_db` et `doztra_test` ; port publié = `DB_PORT` du
 `.env`, sur `127.0.0.1` uniquement), puis `node ace migration:run`. Les tests utilisent
 `doztra_test` (`.env.test`) : un test échoue si la base courante n'est pas une base de test.
 
