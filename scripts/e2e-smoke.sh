@@ -45,6 +45,25 @@ if json "$BODY" 'd.data.password !== undefined || d.data.token !== undefined' | 
 fi
 expect 401 'pas de session après inscription' "$API/account/profile" -c "$JAR" -b "$JAR"
 
+# Email de confirmation (si un Mailpit est fourni) : reçu, et lien vers FRONTEND_URL/auth/verify.
+if [ -n "${MAILPIT_URL:-}" ]; then
+  MAIL_TEXT=""
+  for i in $(seq 1 20); do
+    MAIL_ID=$(curl -fsS "$MAILPIT_URL/api/v1/search?query=to:$EMAIL" \
+      | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{const m=JSON.parse(s).messages;process.stdout.write(m.length?m[0].ID:'')})")
+    if [ -n "$MAIL_ID" ]; then
+      MAIL_TEXT=$(curl -fsS "$MAILPIT_URL/api/v1/message/$MAIL_ID" | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>process.stdout.write(JSON.parse(s).Text))")
+      break
+    fi
+    sleep 0.5
+  done
+  if echo "$MAIL_TEXT" | grep -q "${FRONTEND_URL:-https://}.*/auth/verify?token="; then
+    echo "ok   email de confirmation reçu avec son lien"
+  else
+    echo "FAIL email de confirmation absent ou sans lien"; FAILURES=$((FAILURES + 1))
+  fi
+fi
+
 expect 400 'connexion avec un mauvais mot de passe' -X POST "$API/auth/login" \
   -H 'Content-Type: application/json' -d "{\"email\":\"$EMAIL\",\"password\":\"mauvais\"}"
 
