@@ -131,6 +131,8 @@ jobs:
     env:
       # En production, FRONTEND_URL doit être en https (config/app.ts).
       FRONTEND_URL: https://forms.example.test
+      # Comme en production : sessions en base.
+      SESSION_DRIVER: database
     # NODE_ENV=production seulement à l'exécution : au niveau du job, `npm ci` ignorerait les
     # devDependencies nécessaires à `node ace build`.
     steps:

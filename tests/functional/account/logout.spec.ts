@@ -1,22 +1,28 @@
 import { test } from '@japa/runner'
 import User from '#models/user'
 import testUtils from '@adonisjs/core/services/test_utils'
+import { Browser } from '#tests/helpers/session'
 
-test.group('profile.logout', (group) => {
+const credentials = { email: 'awa@example.com', password: 'motdepasse-solide' }
+
+test.group('account.logout', (group) => {
   group.each.setup(() => testUtils.db().truncate())
 
-  test('révoque le jeton utilisé', async ({ client }) => {
-    await User.create({ email: 'awa@example.com', password: 'motdepasse-solide' })
-    const login = await client
-      .post('/api/v1/auth/login')
-      .json({ email: 'awa@example.com', password: 'motdepasse-solide' })
-    const token = login.body().data.token
+  test("détruit la session : l'ancien cookie répond 401", async ({ assert }) => {
+    await User.create(credentials)
+    const browser = new Browser()
+    await browser.request('/api/v1/auth/login', { method: 'POST', json: credentials })
+    const oldCookie = browser.sessionCookie
+    assert.isString(oldCookie)
 
-    const logout = await client.post('/api/v1/account/logout').bearerToken(token)
-    logout.assertStatus(200)
+    const logout = await browser.request('/api/v1/account/logout', { method: 'POST' })
+    assert.equal(logout.status, 204)
 
-    const profile = await client.get('/api/v1/account/profile').bearerToken(token)
-    profile.assertStatus(401)
+    // Un attaquant qui aurait copié le cookie avant la déconnexion ne peut plus s'en servir.
+    const replay = new Browser()
+    replay.useSessionCookie(oldCookie!)
+    const profile = await replay.request('/api/v1/account/profile')
+    assert.equal(profile.status, 401)
   })
 
   test('refuse un visiteur sans session', async ({ client }) => {
