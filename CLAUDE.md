@@ -115,6 +115,7 @@ npm run build && npm start  # build dans ./build
 node ace migration:run      # applique les migrations et régénère database/schema.ts
 node ace migration:rollback
 node ace db:seed             # données de démo (dev) : createur@example.com et superadmin@example.com, mot de passe motdepasse-demo
+node ace make:superadmin <email>   # accorde le rôle super-admin à un compte existant (tracé dans l'audit)
 node ace make:controller forms      # idem make:model, make:validator, make:transformer, make:policy, make:migration
 node ace list:routes
 node ace codegen            # régénère .adonisjs (contrôleurs, registre Tuyau) : à committer, la CI vérifie
@@ -150,6 +151,7 @@ Installation : copier `.env.example` en `.env`, `node ace generate:key`,
   `start/validator.ts` (clé `règle` ou `champ.règle`). `app/exceptions/handler.ts` ne renvoie
   jamais de pile, même en dev : le détail est dans le journal.
 - **Modèles** : `compose(XxxSchema, withUuid)` (`#models/mixins/with_uuid`, UUID attribué sauf s'il est fourni par l'import) ; formulaires d'un créateur via `Form.query().withScopes((s) => s.ownedBy(user))` ; colonnes JSONB typées par `schema_rules.ts` avec les types de `#types/*` (`FormSchemaDocument`, `ResponseData`, `JsonObject`) ; sections × niveaux du backoffice dans `#models/backoffice_permission` (`PERMISSION_KEYS`). `AuditLog` refuse toute modification ou suppression.
+- **Audit** : uniquement via `AuditService.log(entry, trx)` dans la transaction de l'écriture ; rôles via `RoleService.grant` (`users.role.grant`).
 - **Logique métier** dans `app/services` (soumission d'une réponse, statistiques, import).
 - **Helpers** (`#helpers/*`) : `sql.ts` (`escapeLike`, `containsPattern` pour toute recherche LIKE/ILIKE), `pagination.ts` (`paginationFields()` dans le validateur de la liste, `pageParams()`, 100 éléments max). ESLint refuse `request.all()/body()/only()/except()` passé à `create`/`merge`/… et toute chaîne interpolée ou concaténée dans `raw`/`rawQuery`/`whereRaw`/….
 - **Schéma de formulaire** : `app/validators/form_schema.ts` est l'équivalent VineJS de
