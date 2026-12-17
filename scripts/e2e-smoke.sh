@@ -72,6 +72,23 @@ else
   echo "ok   aucune origine tierce autorisée (CORS)"
 fi
 
+HEADERS=$(curl -sS -o /dev/null -D - "$API/health" | tr -d '\r' | tr 'A-Z' 'a-z')
+for header in "content-security-policy: default-src 'none'" 'x-frame-options: deny' \
+  'x-content-type-options: nosniff' 'strict-transport-security: max-age=15552000' \
+  'x-robots-tag: noindex, nofollow'; do
+  if echo "$HEADERS" | grep -qF "$header"; then
+    echo "ok   en-tête $header"
+  else
+    echo "FAIL en-tête manquant : $header"; FAILURES=$((FAILURES + 1))
+  fi
+done
+
+BIG=$(mktemp)
+node -e "process.stdout.write(JSON.stringify({ email: 'a@b.c', password: 'x'.repeat(1100000) }))" > "$BIG"
+expect 413 'corps JSON de plus de 1 Mo refusé' -X POST "$API/auth/login" \
+  -H 'Content-Type: application/json' --data-binary "@$BIG"
+rm -f "$BIG"
+
 expect 404 'route inconnue' "$API/inexistante"
 if ! json "$BODY" 'd.errors[0].message' | grep -q 'Ressource introuvable.'; then
   echo "FAIL le message de 404 n'est pas en français : $BODY"; FAILURES=$((FAILURES + 1))
