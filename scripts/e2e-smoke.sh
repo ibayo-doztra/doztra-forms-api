@@ -52,6 +52,13 @@ expect 200 'profil authentifié' "$API/account/profile" -H "Authorization: Beare
 expect 200 'déconnexion' -X POST "$API/account/logout" -H "Authorization: Bearer $TOKEN"
 expect 401 'profil après déconnexion' "$API/account/profile" -H "Authorization: Bearer $TOKEN"
 
+if curl -sS -o /dev/null -D - -X OPTIONS "$API/auth/login" -H 'Origin: https://attaquant.example' \
+  -H 'Access-Control-Request-Method: POST' | grep -qi '^access-control-allow-origin'; then
+  echo "FAIL CORS : une origine tierce est autorisée"; FAILURES=$((FAILURES + 1))
+else
+  echo "ok   aucune origine tierce autorisée (CORS)"
+fi
+
 expect 404 'route inconnue' "$API/inexistante"
 if echo "$BODY" | grep -qiE 'stack|sqlite|postgres|relation "|select |at .*\.js'; then
   echo "FAIL une erreur expose des détails internes"; FAILURES=$((FAILURES + 1))

@@ -1,4 +1,3 @@
-import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/cors'
 
 /**
@@ -9,16 +8,13 @@ import { defineConfig } from '@adonisjs/cors'
  */
 const corsConfig = defineConfig({
   /**
-   * Enable or disable CORS handling globally.
+   * Désactivé dans tous les environnements (PRD D14, S3) : le navigateur appelle l'API sur la
+   * même origine que le site (relais Vite en dev, relais du serveur en production). Aucune
+   * origine tierce n'est autorisée ; ne pas l'activer « pour dépanner ».
    */
-  enabled: true,
+  enabled: false,
 
-  /**
-   * In development, allow every origin to simplify local front/backend setup.
-   * In production, keep an explicit allowlist (empty by default, so no
-   * cross-origin browser access is allowed until configured).
-   */
-  origin: app.inDev ? true : [],
+  origin: [],
 
   /**
    * HTTP methods accepted for cross-origin requests.
@@ -39,7 +35,7 @@ const corsConfig = defineConfig({
   /**
    * Allow cookies/authorization headers on cross-origin requests.
    */
-  credentials: true,
+  credentials: false,
 
   /**
    * Cache CORS preflight response for N seconds.
