@@ -17,6 +17,8 @@ router.get('/', () => {
 
 router
   .group(() => {
+    router.get('health', [controllers.Health, 'show']).as('health')
+
     router
       .group(() => {
         router.post('signup', [controllers.NewAccount, 'store'])

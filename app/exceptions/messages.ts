@@ -12,6 +12,7 @@ export const ERROR_MESSAGES = {
   unsupportedMediaType: 'Format de requête non pris en charge.',
   tooManyRequests: 'Trop de tentatives. Patientez quelques minutes avant de réessayer.',
   invalidCredentials: 'Email ou mot de passe incorrect.',
+  serviceUnavailable: 'Service momentanément indisponible. Veuillez réessayer.',
 } as const
 
 const BY_CODE: Record<string, string> = {
