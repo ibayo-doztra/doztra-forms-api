@@ -60,6 +60,9 @@ else
 fi
 
 expect 404 'route inconnue' "$API/inexistante"
+if ! json "$BODY" 'd.errors[0].message' | grep -q 'Ressource introuvable.'; then
+  echo "FAIL le message de 404 n'est pas en français : $BODY"; FAILURES=$((FAILURES + 1))
+fi
 if echo "$BODY" | grep -qiE 'stack|sqlite|postgres|relation "|select |at .*\.js'; then
   echo "FAIL une erreur expose des détails internes"; FAILURES=$((FAILURES + 1))
 fi
