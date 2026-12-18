@@ -1,0 +1,32 @@
+{
+  "description": "Chaînes vides acceptées là où le frontend les envoie",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "short_text",
+        "label": "",
+        "visibleIf": {
+          "fieldId": "",
+          "operator": "is_empty"
+        }
+      }
+    ],
+    "branding": {
+      "logoUrl": "",
+      "backgroundUrl": ""
+    },
+    "settings": {
+      "access": {
+        "password": ""
+      },
+      "submission": {
+        "redirectUrl": ""
+      },
+      "notifications": {
+        "notifyEmail": "",
+        "webhookUrl": ""
+      }
+    }
+  }
+}

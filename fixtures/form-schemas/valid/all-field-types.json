@@ -1,0 +1,67 @@
+{
+  "description": "Un champ de chaque type",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "short_text",
+        "label": "Nom",
+        "required": true,
+        "placeholder": "Votre réponse"
+      },
+      {
+        "id": "f2",
+        "type": "paragraph",
+        "label": "Commentaire",
+        "description": "Facultatif"
+      },
+      {
+        "id": "f3",
+        "type": "email",
+        "label": "Email",
+        "required": true
+      },
+      {
+        "id": "f4",
+        "type": "multiple_choice",
+        "label": "Choix",
+        "options": [
+          "A",
+          "B"
+        ],
+        "allowOther": true,
+        "otherLabel": "Autre"
+      },
+      {
+        "id": "f5",
+        "type": "checkboxes",
+        "label": "Cases",
+        "options": [
+          "X",
+          "Y",
+          "Z"
+        ]
+      },
+      {
+        "id": "f6",
+        "type": "dropdown",
+        "label": "Liste",
+        "options": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "id": "f7",
+        "type": "rating",
+        "label": "Note",
+        "max": 10
+      },
+      {
+        "id": "f8",
+        "type": "date",
+        "label": "Date"
+      }
+    ]
+  }
+}

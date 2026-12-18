@@ -1,0 +1,12 @@
+{
+  "description": "Notation non entière",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "rating",
+        "max": 4.5
+      }
+    ]
+  }
+}
