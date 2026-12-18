@@ -68,3 +68,17 @@ export const responseSubmitThrottle = limiter.define('response_submit', (ctx) =>
     .every('1 minute')
     .usingKey(`response_submit_${ctx.request.ip()}_${ctx.params.id}`)
 )
+
+export const BACKOFFICE_REQUESTS_PER_MINUTE = 300
+
+/**
+ * Backoffice : 300 requêtes par minute **par compte** (PRD S4), toutes routes confondues, contre
+ * l'aspiration en masse par un compte compromis. Placé après `auth` (l'id du compte est la clé)
+ * et avant le calcul des droits.
+ */
+export const backofficeThrottle = limiter.define('backoffice', (ctx) =>
+  limiter
+    .allowRequests(BACKOFFICE_REQUESTS_PER_MINUTE)
+    .every('1 minute')
+    .usingKey(`backoffice_${ctx.auth.getUserOrFail().id}`)
+)

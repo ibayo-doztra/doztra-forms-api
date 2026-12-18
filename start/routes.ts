@@ -11,6 +11,7 @@ import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
 import {
+  backofficeThrottle,
   loginThrottle,
   publicReadThrottle,
   resendVerificationThrottle,
@@ -87,6 +88,86 @@ router
       .prefix('public')
       .as('public')
       .where('id', router.matchers.uuid())
+
+    router
+      .group(() => {
+        router.get('context', [controllers.backoffice.Context, 'show']).as('context')
+
+        router
+          .group(() => {
+            router
+              .get('/', [controllers.backoffice.Users, 'index'])
+              .as('index')
+              .use(middleware.backoffice({ section: 'users', level: 'read' }))
+            router
+              .put(':id/roles/:role', [controllers.backoffice.Users, 'grantRole'])
+              .as('roles.grant')
+              .use(middleware.backoffice({ section: 'users', level: 'write' }))
+            router
+              .delete(':id/roles/:role', [controllers.backoffice.Users, 'revokeRole'])
+              .as('roles.revoke')
+              .use(middleware.backoffice({ section: 'users', level: 'write' }))
+            router
+              .put(':id/permissions', [controllers.backoffice.Users, 'updatePermissions'])
+              .as('permissions.update')
+              .use(middleware.backoffice({ section: 'users', level: 'write' }))
+            router
+              .delete(':id', [controllers.backoffice.Users, 'destroy'])
+              .as('destroy')
+              .use(middleware.backoffice({ section: 'users', level: 'delete' }))
+          })
+          .prefix('users')
+          .as('users')
+          .where('id', router.matchers.uuid())
+          .where('role', /^(superadmin|backoffice)$/)
+
+        router
+          .group(() => {
+            router
+              .get('/', [controllers.backoffice.Forms, 'index'])
+              .as('index')
+              .use(middleware.backoffice({ section: 'forms', level: 'read' }))
+            router
+              .patch(':id/status', [controllers.backoffice.Forms, 'updateStatus'])
+              .as('update_status')
+              .use(middleware.backoffice({ section: 'forms', level: 'write' }))
+            router
+              .delete(':id', [controllers.backoffice.Forms, 'destroy'])
+              .as('destroy')
+              .use(middleware.backoffice({ section: 'forms', level: 'delete' }))
+          })
+          .prefix('forms')
+          .as('forms')
+          .where('id', router.matchers.uuid())
+
+        router
+          .group(() => {
+            router
+              .get('/', [controllers.backoffice.Responses, 'index'])
+              .as('index')
+              .use(middleware.backoffice({ section: 'responses', level: 'read' }))
+            router
+              .delete(':id', [controllers.backoffice.Responses, 'destroy'])
+              .as('destroy')
+              .use(middleware.backoffice({ section: 'responses', level: 'delete' }))
+          })
+          .prefix('responses')
+          .as('responses')
+          .where('id', router.matchers.uuid())
+
+        router
+          .get('audit-logs', [controllers.backoffice.AuditLogs, 'index'])
+          .as('audit_logs.index')
+          .use(middleware.backoffice({ section: 'audit', level: 'read' }))
+
+        router
+          .get('stats', [controllers.backoffice.Stats, 'show'])
+          .as('stats')
+          .use(middleware.backoffice({ section: 'stats', level: 'read' }))
+      })
+      .prefix('backoffice')
+      .as('backoffice')
+      .use([middleware.auth(), backofficeThrottle, middleware.backoffice()])
 
     router
       .get('dashboard/stats', [controllers.Dashboard, 'stats'])

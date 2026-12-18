@@ -294,6 +294,175 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/public_responses_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'backoffice.context': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/backoffice/context'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/context_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/context_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/context_controller').default['show']>>>
+    }
+  }
+  'backoffice.users.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/backoffice/users'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/backoffice').listUsersValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'backoffice.users.roles.grant': {
+    methods: ["PUT"]
+    pattern: '/api/v1/backoffice/users/:id/roles/:role'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; role: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['grantRole']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['grantRole']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['grantRole']>>>
+    }
+  }
+  'backoffice.users.roles.revoke': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/backoffice/users/:id/roles/:role'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; role: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['revokeRole']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['revokeRole']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['revokeRole']>>>
+    }
+  }
+  'backoffice.users.permissions.update': {
+    methods: ["PUT"]
+    pattern: '/api/v1/backoffice/users/:id/permissions'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/backoffice').updatePermissionsValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/backoffice').updatePermissionsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['updatePermissions']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['updatePermissions']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['updatePermissions']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'backoffice.users.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/backoffice/users/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['destroy']>>>
+    }
+  }
+  'backoffice.forms.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/backoffice/forms'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/backoffice').listFormsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'backoffice.forms.update_status': {
+    methods: ["PATCH"]
+    pattern: '/api/v1/backoffice/forms/:id/status'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/form').updateFormStatusValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/form').updateFormStatusValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['updateStatus']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['updateStatus']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['updateStatus']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'backoffice.forms.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/backoffice/forms/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['destroy']>>>
+    }
+  }
+  'backoffice.responses.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/backoffice/responses'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/backoffice').listResponsesValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/responses_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/responses_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/responses_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'backoffice.responses.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/backoffice/responses/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/responses_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/responses_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/responses_controller').default['destroy']>>>
+    }
+  }
+  'backoffice.audit_logs.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/backoffice/audit-logs'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/backoffice').listAuditLogsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/audit_logs_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/audit_logs_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/audit_logs_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'backoffice.stats': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/backoffice/stats'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/stats_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/stats_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/stats_controller').default['show']>>>
+    }
+  }
   'dashboard.stats': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/dashboard/stats'

@@ -4,6 +4,14 @@
  */
 
 export const controllers = {
+  backoffice: {
+    AuditLogs: () => import('#controllers/backoffice/audit_logs_controller'),
+    Context: () => import('#controllers/backoffice/context_controller'),
+    Forms: () => import('#controllers/backoffice/forms_controller'),
+    Responses: () => import('#controllers/backoffice/responses_controller'),
+    Stats: () => import('#controllers/backoffice/stats_controller'),
+    Users: () => import('#controllers/backoffice/users_controller'),
+  },
   Dashboard: () => import('#controllers/dashboard_controller'),
   EmailVerifications: () => import('#controllers/email_verifications_controller'),
   FormBrandings: () => import('#controllers/form_brandings_controller'),

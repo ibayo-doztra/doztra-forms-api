@@ -107,6 +107,15 @@ cp "$JAR" "$OLD_JAR"
 
 expect 401 'profil sans cookie' "$API/account/profile"
 expect 200 'profil avec le cookie de session' "$API/account/profile" -c "$JAR" -b "$JAR"
+expect 401 'backoffice sans session' "$API/backoffice/context"
+expect 403 'backoffice refusé à un créateur' "$API/backoffice/context" -c "$JAR" -b "$JAR"
+expect 403 'comptes du backoffice refusés à un créateur' "$API/backoffice/users" -c "$JAR" -b "$JAR"
+expect 403 'formulaires du backoffice refusés à un créateur' "$API/backoffice/forms" -c "$JAR" -b "$JAR"
+for path in responses audit-logs stats; do
+  expect 403 "backoffice/$path refusé à un créateur" "$API/backoffice/$path" -c "$JAR" -b "$JAR"
+done
+expect 403 'suppression d’un compte refusée à un créateur' -X DELETE \
+  "$API/backoffice/users/00000000-0000-4000-8000-000000000000" -c "$JAR" -b "$JAR"
 
 # Formulaires du créateur (E3-03)
 expect 401 'liste des formulaires sans session' "$API/forms"
