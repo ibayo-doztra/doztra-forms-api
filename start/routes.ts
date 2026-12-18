@@ -11,6 +11,7 @@ import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
 import {
+  backofficeThrottle,
   loginThrottle,
   publicReadThrottle,
   resendVerificationThrottle,
@@ -166,7 +167,7 @@ router
       })
       .prefix('backoffice')
       .as('backoffice')
-      .use([middleware.auth(), middleware.backoffice()])
+      .use([middleware.auth(), backofficeThrottle, middleware.backoffice()])
 
     router
       .get('dashboard/stats', [controllers.Dashboard, 'stats'])

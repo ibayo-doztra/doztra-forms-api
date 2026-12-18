@@ -218,6 +218,13 @@ Réponses, journal, statistiques (E5-05) :
 - `backoffice.stats` (`PlatformStatsService`) : trois agrégats `count(*) filter (...)`, avec
   des intervalles constants dans le SQL.
 
+Limite (E5-07) : `backofficeThrottle` (`start/limiter.ts`), 300 requêtes par minute **par
+compte**, toutes routes du backoffice confondues. Le groupe applique `[middleware.auth(),
+backofficeThrottle, middleware.backoffice()]` : la clé est l'id du compte, et un compte sans
+droits consomme aussi son quota. Aucun paramètre de tri n'est accepté : chaque liste a un ordre
+fixe, et un paramètre inconnu est ignoré. Les filtres sont en `vine.enum`, et les recherches en
+`containsPattern` sur des colonnes fixes.
+
 ## Audit
 
 Chaque écriture backoffice appelle, dans la même transaction que l'écriture :
