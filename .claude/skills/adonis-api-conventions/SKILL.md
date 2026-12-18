@@ -137,6 +137,14 @@ marque envoyée par le client n'est jamais enregistrée. Booléens et nombres en
 (`"true"` et `"5"` refusés, comme Zod).
 Messages de validation en français : fournisseur de messages VineJS dans `start/validator.ts`.
 
+Chaînes vides : le bodyparser JSON les **conserve** (`convertEmptyStringsToNull: false`,
+`config/bodyparser.ts`), comme Zod. Un champ facultatif qui doit valoir `null` quand il est vide
+le fait dans son validateur (`.transform((value) => value || null)`, voir `fullName`).
+
+Enregistrement d'un formulaire (`FormService.save`, E3-04) : une transaction, formulaire verrouillé
+(`forUpdate`), mot de passe écrit dans `form_secrets` ou supprimé s'il est vide, **marque reprise
+de la base** (jamais du corps : seules les routes `branding` la changent).
+
 ## Transformers
 
 ```ts

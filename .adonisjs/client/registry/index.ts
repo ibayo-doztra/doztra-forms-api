@@ -86,6 +86,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"]],
     types: placeholder as Registry['forms.show']['types'],
   },
+  'forms.update': {
+    methods: ["PUT"],
+    pattern: '/api/v1/forms/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"]],
+    types: placeholder as Registry['forms.update']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

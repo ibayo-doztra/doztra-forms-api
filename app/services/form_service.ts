@@ -1,4 +1,7 @@
 import { randomBytes } from 'node:crypto'
+import db from '@adonisjs/lucid/services/db'
+import FormSecret from '#models/form_secret'
+import type { FormSchemaInput } from '#validators/form_schema'
 import type Form from '#models/form'
 import FormModel from '#models/form'
 import type User from '#models/user'
@@ -15,6 +18,15 @@ export type EditorFormSchema = Omit<FormSchemaDocument, 'settings'> & {
   settings?: FormSchemaDocument['settings'] & {
     access: NonNullable<FormSchemaDocument['settings']>['access'] & { password: string }
   }
+}
+
+/**
+ * Sortie du validateur `updateFormValidator`.
+ */
+export interface FormSaveInput {
+  title: string
+  description: string
+  schema: FormSchemaInput
 }
 
 /**
@@ -71,6 +83,44 @@ export default class FormService {
       description: template.description,
       status: 'draft',
       schema: { fields: cloneTemplateFields(template), settings: defaultSettings() },
+    })
+  }
+
+  /**
+   * Enregistrement depuis l'éditeur, en une transaction (PRD F-F4) : le formulaire est verrouillé,
+   * mis à jour sans mot de passe, puis le mot de passe d'accès est écrit dans `form_secrets` (ou
+   * retiré s'il est vide).
+   *
+   * La marque n'est jamais prise du corps : seules les routes d'envoi de fichiers (E3-06) la
+   * changent, sinon un client pourrait viser le fichier d'un autre formulaire.
+   */
+  static async save(form: Form, input: FormSaveInput): Promise<Form> {
+    const { schema, password } = FormSchemaService.stripPassword(input.schema)
+
+    return db.transaction(async (trx) => {
+      const locked = await FormModel.query({ client: trx })
+        .where('id', form.id)
+        .forUpdate()
+        .firstOrFail()
+
+      const { branding } = await FormSchemaService.safeParse(locked.schema)
+      const next: FormSchemaDocument = { fields: schema.fields }
+      if (branding) next.branding = branding
+      if (schema.settings) next.settings = schema.settings
+      locked.merge({ title: input.title, description: input.description, schema: next })
+      await locked.save()
+
+      if (password) {
+        await FormSecret.updateOrCreate(
+          { formId: locked.id },
+          { accessPassword: password },
+          { client: trx }
+        )
+      } else {
+        await FormSecret.query({ client: trx }).where('form_id', locked.id).delete()
+      }
+
+      return locked
     })
   }
 

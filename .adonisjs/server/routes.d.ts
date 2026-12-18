@@ -17,6 +17,7 @@ export type ScannedRoutes = {
     'forms.store': { paramsTuple?: []; params?: {} }
     'forms.store_from_template': { paramsTuple?: []; params?: {} }
     'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   GET: {
     'health': { paramsTuple?: []; params?: {} }
@@ -42,6 +43,9 @@ export type ScannedRoutes = {
     'account.logout': { paramsTuple?: []; params?: {} }
     'forms.store': { paramsTuple?: []; params?: {} }
     'forms.store_from_template': { paramsTuple?: []; params?: {} }
+  }
+  PUT: {
+    'forms.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {
