@@ -1,0 +1,12 @@
+{
+  "description": "Lien de redirection javascript:",
+  "schema": {
+    "settings": {
+      "access": {},
+      "submission": {
+        "redirectUrl": "javascript:alert(1)"
+      },
+      "notifications": {}
+    }
+  }
+}

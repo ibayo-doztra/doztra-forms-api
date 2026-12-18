@@ -126,7 +126,15 @@ export const updateFormValidator = vine.create({
 
 `app/validators/form_schema.ts` est le miroir de `src/lib/field-types.ts` (Zod, frontend). Les
 deux doivent accepter et refuser les mêmes documents : chaque évolution modifie les deux et le
-jeu d'essai `fixtures/form-schemas/*.json` (valides et invalides), testé des deux côtés.
+jeu d'essai `fixtures/form-schemas/{valid,invalid}/*.json` du dépôt API (`{ description, schema }`),
+testé des deux côtés (API : `tests/unit/validators/form_schema_fixtures.spec.ts` ; frontend :
+lecture de `../doztra-forms-api/fixtures/form-schemas`).
+
+`FormSchemaService` (E3-01) : `parse` (strict, valeurs par défaut de Zod, renvoie
+`{ schema, password }`), `stripPassword`, `safeParse` (lecture, ne lève jamais, garde les champs
+valides), `publicSafe` (clés figées : `fields` et `branding` réduit aux chemins). Une URL de
+marque envoyée par le client n'est jamais enregistrée. Booléens et nombres en mode strict
+(`"true"` et `"5"` refusés, comme Zod).
 Messages de validation en français : fournisseur de messages VineJS dans `start/validator.ts`.
 
 ## Transformers

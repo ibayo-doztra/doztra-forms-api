@@ -1,0 +1,6 @@
+{
+  "description": "« fields » doit être une liste",
+  "schema": {
+    "fields": {}
+  }
+}

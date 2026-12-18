@@ -1,0 +1,12 @@
+{
+  "description": "« max » en texte",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "rating",
+        "max": "5"
+      }
+    ]
+  }
+}

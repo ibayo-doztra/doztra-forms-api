@@ -1,0 +1,12 @@
+{
+  "description": "Notation sur 11",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "rating",
+        "max": 11
+      }
+    ]
+  }
+}

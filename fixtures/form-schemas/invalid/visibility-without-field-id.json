@@ -1,0 +1,14 @@
+{
+  "description": "Règle de visibilité sans fieldId",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "short_text",
+        "visibleIf": {
+          "operator": "is_empty"
+        }
+      }
+    ]
+  }
+}
