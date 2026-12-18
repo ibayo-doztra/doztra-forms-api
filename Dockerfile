@@ -4,7 +4,8 @@
 # Avant chaque démarrage d'une nouvelle version : node ace migration:run --force (même image).
 # Configuration : uniquement par variables d'environnement (voir .env.example). Fichiers envoyés :
 # /app/storage, à monter sur un volume. Derrière Docker, l'API voit l'adresse du réseau Docker :
-# TRUSTED_PROXIES doit l'inclure pour que X-Forwarded-For (adresse du visiteur) soit cru.
+# TRUSTED_PROXIES doit inclure le sous-réseau fixé de ce seul réseau (pas toute la plage Docker)
+# pour que X-Forwarded-For (adresse du visiteur) soit cru.
 FROM node:24-alpine AS base
 WORKDIR /app
 
