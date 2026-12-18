@@ -202,6 +202,12 @@ Actions existantes à conserver : `users.role.grant`, `users.role.revoke`,
 `users.permissions.update`, `users.delete`, `forms.delete`, `forms.status`, `responses.delete`.
 `env` = variable `APP_ENV`. Les lignes d'audit ne se modifient ni ne se suppriment par l'API.
 
+En place (E5-02) : `AuditService.log(entry, trx)`. La **transaction est obligatoire**, et la
+ligne d'audit est annulée avec l'écriture. `action` est pris dans `AUDIT_ACTIONS`, la liste
+fermée ci-dessus, et `targetType` dans `user | form | response` ; `targetId` est exigé.
+L'email de l'acteur est recopié dans `actor_email`, pour que la ligne reste lisible après la
+suppression du compte. Ne jamais mettre de secret (mot de passe, jeton) dans `metadata`.
+
 ## Tests à écrire
 
 Session détruite après déconnexion (l'ancien cookie répond 401) ; écriture avec un `Origin`
