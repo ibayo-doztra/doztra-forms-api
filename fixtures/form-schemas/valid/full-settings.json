@@ -1,0 +1,49 @@
+{
+  "description": "Réglages complets, mot de passe, marque et visibilité conditionnelle",
+  "schema": {
+    "fields": [
+      {
+        "id": "q1",
+        "type": "multiple_choice",
+        "label": "Venez-vous ?",
+        "options": ["Oui", "Non"],
+        "required": true
+      },
+      {
+        "id": "q2",
+        "type": "short_text",
+        "label": "Avec qui ?",
+        "visibleIf": {
+          "fieldId": "q1",
+          "operator": "equals",
+          "value": "Oui"
+        }
+      }
+    ],
+    "branding": {
+      "logoUrl": "https://exemple.fr/logo.png",
+      "logoPath": "forms/abc/logo.png",
+      "backgroundUrl": null,
+      "backgroundPath": null
+    },
+    "settings": {
+      "access": {
+        "visibility": "link_only",
+        "password": "secret",
+        "closeAt": "2027-01-31T23:59:00.000Z",
+        "captcha": false
+      },
+      "submission": {
+        "confirmationMessage": "Merci !",
+        "redirectUrl": "https://exemple.fr/merci",
+        "allowMultiple": false,
+        "maxResponses": 100
+      },
+      "notifications": {
+        "emailOnSubmit": true,
+        "notifyEmail": "contact@exemple.fr",
+        "webhookUrl": "https://hooks.exemple.fr/x"
+      }
+    }
+  }
+}

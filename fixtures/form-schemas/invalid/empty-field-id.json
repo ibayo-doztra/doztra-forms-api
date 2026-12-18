@@ -1,0 +1,11 @@
+{
+  "description": "Identifiant de champ vide",
+  "schema": {
+    "fields": [
+      {
+        "id": "",
+        "type": "short_text"
+      }
+    ]
+  }
+}

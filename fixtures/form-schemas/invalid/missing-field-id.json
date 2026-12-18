@@ -1,0 +1,10 @@
+{
+  "description": "Identifiant de champ absent",
+  "schema": {
+    "fields": [
+      {
+        "type": "short_text"
+      }
+    ]
+  }
+}

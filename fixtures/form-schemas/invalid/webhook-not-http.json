@@ -1,0 +1,12 @@
+{
+  "description": "Webhook ftp://",
+  "schema": {
+    "settings": {
+      "access": {},
+      "submission": {},
+      "notifications": {
+        "webhookUrl": "ftp://exemple.fr"
+      }
+    }
+  }
+}

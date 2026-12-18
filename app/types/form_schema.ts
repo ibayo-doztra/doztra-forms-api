@@ -1,8 +1,10 @@
 /**
- * Forme d'un document `forms.schema` (PRD §6), miroir des interfaces de
- * `../doztra-forms/src/lib/field-types.ts`. Le validateur VineJS strict arrive avec E3-01.
+ * Forme d'un document `forms.schema` enregistré (PRD §6), miroir des interfaces de
+ * `../doztra-forms/src/lib/field-types.ts`. Validation : `#validators/form_schema` ; lecture,
+ * écriture et version publique : `#services/form_schema_service`.
  *
- * Le mot de passe d'accès n'en fait jamais partie : il vit dans `form_secrets`.
+ * Le mot de passe d'accès n'en fait jamais partie : il vit dans `form_secrets`. La marque ne
+ * garde que les chemins des fichiers ; les URL sont calculées à la lecture.
  */
 export const FIELD_TYPES = [
   'short_text',

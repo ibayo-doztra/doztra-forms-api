@@ -1,0 +1,12 @@
+{
+  "description": "Plafond de réponses à 0",
+  "schema": {
+    "settings": {
+      "access": {},
+      "submission": {
+        "maxResponses": 0
+      },
+      "notifications": {}
+    }
+  }
+}
