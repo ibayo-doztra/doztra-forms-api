@@ -71,4 +71,11 @@ export default await Env.create(new URL('../', import.meta.url), {
    * pour les tests.
    */
   LIMITER_STORE: Env.schema.enum.optional(['database', 'memory'] as const),
+
+  /**
+   * Fichiers des formulaires (E3-06) : disque local. DRIVE_LOCATION = dossier absolu (volume
+   * sauvegardé en production) ; par défaut `storage/` à la racine de l'application.
+   */
+  DRIVE_DISK: Env.schema.enum.optional(['fs'] as const),
+  DRIVE_LOCATION: Env.schema.string.optional(),
 })

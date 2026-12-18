@@ -2,6 +2,7 @@ import { test } from '@japa/runner'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import testUtils from '@adonisjs/core/services/test_utils'
 import HttpExceptionHandler from '#exceptions/handler'
+import { errors as bouncerErrors, AuthorizationResponse } from '@adonisjs/bouncer'
 import BusinessException from '#exceptions/business_exception'
 import { ERROR_MESSAGES } from '#exceptions/messages'
 
@@ -12,6 +13,60 @@ async function render(error: unknown) {
 }
 
 test.group('HttpExceptionHandler.handle', () => {
+  test('chemin de fichier refusé par Drive : 404, pas une panne', async ({ assert }) => {
+    // Erreur de flydrive (sous @adonisjs/drive), reconnue par son code.
+    const error = Object.assign(new Error('Path traversal segment detected in key "../.env"'), {
+      code: 'E_PATH_TRAVERSAL_DETECTED',
+    })
+
+    assert.deepEqual(await render(error), {
+      status: 404,
+      body: { errors: [{ message: ERROR_MESSAGES.notFound }] },
+    })
+  })
+
+  test('fichier absent sous /uploads : 404 ; autre échec de lecture : 500 générique', async ({
+    assert,
+  }) => {
+    const servingError = (cause: object) =>
+      Object.assign(new Error('Cannot serve local file using drive', { cause }), {
+        code: 'E_CANNOT_SERVE_FILE',
+        status: 500,
+      })
+
+    const missing = servingError(
+      Object.assign(new Error('ENOENT: no such file'), { code: 'ENOENT' })
+    )
+    const broken = servingError(
+      Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' })
+    )
+
+    assert.deepEqual(await render(missing), {
+      status: 404,
+      body: { errors: [{ message: ERROR_MESSAGES.notFound }] },
+    })
+    assert.deepEqual(await render(broken), {
+      status: 500,
+      body: { errors: [{ message: ERROR_MESSAGES.generic }] },
+    })
+  })
+
+  test('refus Bouncer : garde le statut de la policy, message français', async ({ assert }) => {
+    const notFound = new bouncerErrors.E_AUTHORIZATION_FAILURE(
+      AuthorizationResponse.deny('Not found', 404)
+    )
+    const forbidden = new bouncerErrors.E_AUTHORIZATION_FAILURE(AuthorizationResponse.deny())
+
+    assert.deepEqual(await render(notFound), {
+      status: 404,
+      body: { errors: [{ message: ERROR_MESSAGES.notFound }] },
+    })
+    assert.deepEqual(await render(forbidden), {
+      status: 403,
+      body: { errors: [{ message: ERROR_MESSAGES.forbidden }] },
+    })
+  })
+
   test('masque une erreur SQL derrière le message générique', async ({ assert }) => {
     const error = Object.assign(new Error('insert into "users" - duplicate key value violates'), {
       code: '23505',

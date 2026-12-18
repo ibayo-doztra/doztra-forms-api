@@ -1,0 +1,11 @@
+{
+  "description": "Champ sans libellé ni « required » : valeurs par défaut",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "short_text"
+      }
+    ]
+  }
+}

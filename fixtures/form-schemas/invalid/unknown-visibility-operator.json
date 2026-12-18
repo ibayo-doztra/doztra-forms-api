@@ -1,0 +1,15 @@
+{
+  "description": "Opérateur de visibilité inconnu",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "short_text",
+        "visibleIf": {
+          "fieldId": "f0",
+          "operator": "greater_than"
+        }
+      }
+    ]
+  }
+}

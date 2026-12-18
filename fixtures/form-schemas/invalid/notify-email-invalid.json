@@ -1,0 +1,12 @@
+{
+  "description": "Email de notification invalide",
+  "schema": {
+    "settings": {
+      "access": {},
+      "submission": {},
+      "notifications": {
+        "notifyEmail": "pas-un-email"
+      }
+    }
+  }
+}

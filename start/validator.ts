@@ -39,6 +39,7 @@ vine.messagesProvider = new SimpleMessagesProvider(
     'string': 'Le champ {{ field }} doit être un texte.',
     'email': 'Adresse email invalide.',
     'url': 'Le champ {{ field }} doit être une adresse web valide.',
+    'httpUrl': 'URL invalide (http/https requis).',
     'regex': "Le format du champ {{ field }} n'est pas valide.",
     'minLength': 'Le champ {{ field }} doit contenir au moins {{ min }} caractères.',
     'maxLength': 'Le champ {{ field }} ne doit pas dépasser {{ max }} caractères.',

@@ -36,6 +36,7 @@
     "#policies/*": "./app/policies/*.js",
     "#abilities/*": "./app/abilities/*.js",
     "#database/*": "./database/*.js",
+    "#data/*": "./app/data/*.js",
     "#tests/*": "./tests/*.js",
     "#start/*": "./start/*.js",
     "#config/*": "./config/*.js"
@@ -52,6 +53,7 @@
     "@types/luxon": "^3.7.6",
     "@types/node": "~26.6.11",
     "@types/proxy-addr": "^2.0.3",
+    "@types/sanitize-html": "^2.16.2",
     "eslint": "^10.15.0",
     "hot-hook": "^1.1.0",
     "pino-pretty": "^13.2.0",
@@ -63,8 +65,10 @@
     "@adonisjs/ally": "^6.3.2",
     "@adonisjs/auth": "^10.1.1",
     "@adonisjs/bodyparser": "^11.1.0",
+    "@adonisjs/bouncer": "^4.0.1",
     "@adonisjs/core": "^7.7.0",
     "@adonisjs/cors": "^3.0.1",
+    "@adonisjs/drive": "^4.0.0",
     "@adonisjs/http-server": "^9.4.0",
     "@adonisjs/limiter": "^3.1.0",
     "@adonisjs/lucid": "^22.5.0",
@@ -77,7 +81,8 @@
     "luxon": "^3.7.2",
     "pg": "^8.23.1",
     "proxy-addr": "^2.0.8",
-    "reflect-metadata": "^0.2.2"
+    "reflect-metadata": "^0.2.2",
+    "sanitize-html": "^2.19.0"
   },
   "hotHook": {
     "boundaries": [

@@ -4,6 +4,7 @@ type ParamValue = string | number | bigint | boolean
 
 export type ScannedRoutes = {
   ALL: {
+    'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'health': { paramsTuple?: []; params?: {} }
     'auth.signup': { paramsTuple?: []; params?: {} }
     'auth.login': { paramsTuple?: []; params?: {} }
@@ -13,18 +14,39 @@ export type ScannedRoutes = {
     'auth.google_callback': { paramsTuple?: []; params?: {} }
     'account.profile': { paramsTuple?: []; params?: {} }
     'account.logout': { paramsTuple?: []; params?: {} }
+    'forms.index': { paramsTuple?: []; params?: {} }
+    'forms.store': { paramsTuple?: []; params?: {} }
+    'forms.store_from_template': { paramsTuple?: []; params?: {} }
+    'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.update_status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.responses.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.branding.store': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
+    'forms.branding.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
+    'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   GET: {
+    'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'health': { paramsTuple?: []; params?: {} }
     'auth.google_redirect': { paramsTuple?: []; params?: {} }
     'auth.google_callback': { paramsTuple?: []; params?: {} }
     'account.profile': { paramsTuple?: []; params?: {} }
+    'forms.index': { paramsTuple?: []; params?: {} }
+    'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.responses.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
+    'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'health': { paramsTuple?: []; params?: {} }
     'auth.google_redirect': { paramsTuple?: []; params?: {} }
     'auth.google_callback': { paramsTuple?: []; params?: {} }
     'account.profile': { paramsTuple?: []; params?: {} }
+    'forms.index': { paramsTuple?: []; params?: {} }
+    'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.responses.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   POST: {
     'auth.signup': { paramsTuple?: []; params?: {} }
@@ -32,6 +54,19 @@ export type ScannedRoutes = {
     'auth.verify_email': { paramsTuple?: []; params?: {} }
     'auth.resend_verification': { paramsTuple?: []; params?: {} }
     'account.logout': { paramsTuple?: []; params?: {} }
+    'forms.store': { paramsTuple?: []; params?: {} }
+    'forms.store_from_template': { paramsTuple?: []; params?: {} }
+    'forms.branding.store': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
+  }
+  PUT: {
+    'forms.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  PATCH: {
+    'forms.update_status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  DELETE: {
+    'forms.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.branding.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

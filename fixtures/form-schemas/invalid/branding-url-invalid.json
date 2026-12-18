@@ -1,0 +1,8 @@
+{
+  "description": "URL de logo illisible",
+  "schema": {
+    "branding": {
+      "logoUrl": "pas une url"
+    }
+  }
+}

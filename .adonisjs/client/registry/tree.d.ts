@@ -2,6 +2,11 @@
 import type { routes } from './index.ts'
 
 export interface ApiDefinition {
+  drive: {
+    fs: {
+      serve: typeof routes['drive.fs.serve']
+    }
+  }
   health: typeof routes['health']
   auth: {
     signup: typeof routes['auth.signup']
@@ -14,5 +19,24 @@ export interface ApiDefinition {
   account: {
     profile: typeof routes['account.profile']
     logout: typeof routes['account.logout']
+  }
+  forms: {
+    index: typeof routes['forms.index']
+    store: typeof routes['forms.store']
+    storeFromTemplate: typeof routes['forms.store_from_template']
+    show: typeof routes['forms.show']
+    update: typeof routes['forms.update']
+    updateStatus: typeof routes['forms.update_status']
+    destroy: typeof routes['forms.destroy']
+    responses: {
+      index: typeof routes['forms.responses.index']
+    }
+    branding: {
+      store: typeof routes['forms.branding.store']
+      destroy: typeof routes['forms.branding.destroy']
+    }
+  }
+  dashboard: {
+    stats: typeof routes['dashboard.stats']
   }
 }

@@ -12,7 +12,13 @@ const password = () => vine.string().minLength(8).maxLength(128)
  * trop courant, confirmation identique.
  */
 export const signupValidator = vine.create({
-  fullName: vine.string().trim().maxLength(120).nullable(),
+  // Nom laissé vide : enregistré comme absent (null), pas comme une chaîne vide.
+  fullName: vine
+    .string()
+    .trim()
+    .maxLength(120)
+    .transform((value) => value || null)
+    .nullable(),
   email: email().unique({ table: 'users', column: 'email' }),
   password: password().use(strongPasswordRule()),
   passwordConfirmation: vine.string().sameAs('password'),

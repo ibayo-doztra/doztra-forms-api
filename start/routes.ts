@@ -43,5 +43,33 @@ router
       .prefix('account')
       .as('account')
       .use(middleware.auth())
+
+    router
+      .group(() => {
+        router.get('/', [controllers.Forms, 'index']).as('index')
+        router.post('/', [controllers.Forms, 'store']).as('store')
+        router
+          .post('from-template', [controllers.Forms, 'storeFromTemplate'])
+          .as('store_from_template')
+        router.get(':id', [controllers.Forms, 'show']).as('show')
+        router.put(':id', [controllers.Forms, 'update']).as('update')
+        router.patch(':id/status', [controllers.Forms, 'updateStatus']).as('update_status')
+        router.delete(':id', [controllers.Forms, 'destroy']).as('destroy')
+        router.get(':id/responses', [controllers.FormResponses, 'index']).as('responses.index')
+        router.post(':id/branding/:kind', [controllers.FormBrandings, 'store']).as('branding.store')
+        router
+          .delete(':id/branding/:kind', [controllers.FormBrandings, 'destroy'])
+          .as('branding.destroy')
+      })
+      .prefix('forms')
+      .as('forms')
+      .where('id', router.matchers.uuid())
+      .where('kind', /^(logo|background)$/)
+      .use(middleware.auth())
+
+    router
+      .get('dashboard/stats', [controllers.Dashboard, 'stats'])
+      .as('dashboard.stats')
+      .use(middleware.auth())
   })
   .prefix('/api/v1')

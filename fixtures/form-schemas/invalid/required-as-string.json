@@ -1,0 +1,12 @@
+{
+  "description": "« required » en texte",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "short_text",
+        "required": "true"
+      }
+    ]
+  }
+}

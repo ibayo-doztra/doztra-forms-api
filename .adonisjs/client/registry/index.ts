@@ -8,6 +8,12 @@ export type { Route, Path } from './schema.d.ts'
 const placeholder: any = {}
 
 const routes = {
+  'drive.fs.serve': {
+    methods: ["GET","HEAD"],
+    pattern: '/uploads/*',
+    tokens: [[0,"uploads"],[2,"*"]],
+    types: placeholder as Registry['drive.fs.serve']['types'],
+  },
   'health': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/health',
@@ -61,6 +67,72 @@ const routes = {
     pattern: '/api/v1/account/logout',
     tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"logout"]],
     types: placeholder as Registry['account.logout']['types'],
+  },
+  'forms.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/forms',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"]],
+    types: placeholder as Registry['forms.index']['types'],
+  },
+  'forms.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/forms',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"]],
+    types: placeholder as Registry['forms.store']['types'],
+  },
+  'forms.store_from_template': {
+    methods: ["POST"],
+    pattern: '/api/v1/forms/from-template',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[0,"from-template"]],
+    types: placeholder as Registry['forms.store_from_template']['types'],
+  },
+  'forms.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/forms/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"]],
+    types: placeholder as Registry['forms.show']['types'],
+  },
+  'forms.update': {
+    methods: ["PUT"],
+    pattern: '/api/v1/forms/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"]],
+    types: placeholder as Registry['forms.update']['types'],
+  },
+  'forms.update_status': {
+    methods: ["PATCH"],
+    pattern: '/api/v1/forms/:id/status',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"],[0,"status"]],
+    types: placeholder as Registry['forms.update_status']['types'],
+  },
+  'forms.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/forms/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"]],
+    types: placeholder as Registry['forms.destroy']['types'],
+  },
+  'forms.responses.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/forms/:id/responses',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"],[0,"responses"]],
+    types: placeholder as Registry['forms.responses.index']['types'],
+  },
+  'forms.branding.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/forms/:id/branding/:kind',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"],[0,"branding"],[1,"kind"]],
+    types: placeholder as Registry['forms.branding.store']['types'],
+  },
+  'forms.branding.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/forms/:id/branding/:kind',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"],[0,"branding"],[1,"kind"]],
+    types: placeholder as Registry['forms.branding.destroy']['types'],
+  },
+  'dashboard.stats': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/dashboard/stats',
+    tokens: [[0,"api"],[0,"v1"],[0,"dashboard"],[0,"stats"]],
+    types: placeholder as Registry['dashboard.stats']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

@@ -126,8 +126,41 @@ export const updateFormValidator = vine.create({
 
 `app/validators/form_schema.ts` est le miroir de `src/lib/field-types.ts` (Zod, frontend). Les
 deux doivent accepter et refuser les mêmes documents : chaque évolution modifie les deux et le
-jeu d'essai `fixtures/form-schemas/*.json` (valides et invalides), testé des deux côtés.
+jeu d'essai `fixtures/form-schemas/{valid,invalid}/*.json` du dépôt API (`{ description, schema }`),
+testé des deux côtés (API : `tests/unit/validators/form_schema_fixtures.spec.ts` ; frontend :
+lecture de `../doztra-forms-api/fixtures/form-schemas`).
+
+`FormSchemaService` (E3-01) : `parse` (strict, valeurs par défaut de Zod, renvoie
+`{ schema, password }`), `stripPassword`, `safeParse` (lecture, ne lève jamais, garde les champs
+valides), `publicSafe` (clés figées : `fields` et `branding` réduit aux chemins). Une URL de
+marque envoyée par le client n'est jamais enregistrée. Booléens et nombres en mode strict
+(`"true"` et `"5"` refusés, comme Zod).
 Messages de validation en français : fournisseur de messages VineJS dans `start/validator.ts`.
+
+Matrice d'accès (E3-08) : `tests/functional/forms/access_matrix.spec.ts` lit le routeur et
+teste **chaque** route `forms.*` et `dashboard.*` : 401 sans session ; 404 sans effet pour le
+formulaire d'un autre, un id inconnu ou mal formé ; 403 sans effet pour une écriture d'une autre
+origine. Elle exige aussi un `test.group('<nom de route>')` (cas nominal, 422) dans
+`tests/functional`. Une nouvelle route de ces groupes est donc couverte d'office, ou fait
+échouer la suite tant que son fichier de test manque. Étendre `SCOPES` pour un nouveau groupe
+(backoffice : matrice à part, avec les permissions).
+
+Sérialisation :
+- Liste paginée : `serialize(XTransformer.paginate(result.all(), result.getMeta()))` renvoie
+  `{ data: [...], metadata: { total, perPage, currentPage, lastPage, ... } }` (clé `metadata`,
+  pas `meta`). Exemple : `GET /forms/:id/responses`.
+- Objet simple passé à `serialize` (statistiques, résultat d'un service) : le déclarer en
+  `type`, **pas** en `interface`. Une interface n'entre pas dans la surcharge
+  `Record<string, …>` : le registre Tuyau annoncerait alors un corps sans `{ data }`, alors que
+  le serveur l'enveloppe.
+
+Chaînes vides : le bodyparser JSON les **conserve** (`convertEmptyStringsToNull: false`,
+`config/bodyparser.ts`), comme Zod. Un champ facultatif qui doit valoir `null` quand il est vide
+le fait dans son validateur (`.transform((value) => value || null)`, voir `fullName`).
+
+Enregistrement d'un formulaire (`FormService.save`, E3-04) : une transaction, formulaire verrouillé
+(`forUpdate`), mot de passe écrit dans `form_secrets` ou supprimé s'il est vide, **marque reprise
+de la base** (jamais du corps : seules les routes `branding` la changent).
 
 ## Transformers
 

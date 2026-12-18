@@ -1,0 +1,9 @@
+{
+  "description": "Réglages sans « access »",
+  "schema": {
+    "settings": {
+      "submission": {},
+      "notifications": {}
+    }
+  }
+}

@@ -135,7 +135,12 @@ export default class FormPolicy extends BasePolicy {
 ```
 
 Double verrou obligatoire : filtre `owner_id` dans la requête (→ 404) **et**
-`bouncer.with(FormPolicy).authorize(...)`. Le backoffice n'utilise pas `FormPolicy` : il a ses
+`bouncer.with(FormPolicy).authorize(...)`.
+
+En place (E3-02, `app/policies/form_policy.ts`) : un refus est
+`AuthorizationResponse.deny(ERROR_MESSAGES.notFound, 404)`, pour ne jamais révéler qu'un
+formulaire existe ; `app/exceptions/handler.ts` lit ce statut sur `error.response.status` (Bouncer
+garde 403 sur l'erreur elle-même). Un super-admin n'a aucun droit de plus ici. Le backoffice n'utilise pas `FormPolicy` : il a ses
 propres routes sous `/backoffice`.
 
 Attention : dans l'ancien code, `setFormStatus`, `deleteForm` et `listResponses` ne vérifiaient

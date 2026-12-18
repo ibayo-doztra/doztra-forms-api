@@ -16,7 +16,8 @@ FAILURES=0
 TMP_BODY=$(mktemp)
 JAR=$(mktemp)
 OLD_JAR=$(mktemp)
-trap 'rm -f "$TMP_BODY" "$JAR" "$OLD_JAR"' EXIT
+LOGO=$(mktemp)
+trap 'rm -f "$TMP_BODY" "$JAR" "$OLD_JAR" "$OLD_JAR.txt" "$LOGO"' EXIT
 
 # json <corps> <expression JS sur d> : lit une valeur sans dépendre de jq
 json() { node -e 'const d = JSON.parse(process.argv[1]); console.log(eval(process.argv[2]))' "$1" "$2"; }
@@ -106,6 +107,66 @@ cp "$JAR" "$OLD_JAR"
 
 expect 401 'profil sans cookie' "$API/account/profile"
 expect 200 'profil avec le cookie de session' "$API/account/profile" -c "$JAR" -b "$JAR"
+
+# Formulaires du créateur (E3-03)
+expect 401 'liste des formulaires sans session' "$API/forms"
+expect 200 'liste des formulaires (vide)' "$API/forms" -c "$JAR" -b "$JAR"
+expect 201 'création d’un formulaire vide' -X POST "$API/forms" -c "$JAR" -b "$JAR"
+FORM_ID=$(json "$BODY" 'd.data.id')
+expect 201 'création depuis un modèle' -X POST "$API/forms/from-template" -c "$JAR" -b "$JAR" \
+  -H 'Content-Type: application/json' -d '{"slug":"contact-pro"}'
+expect 200 'ouverture du formulaire dans l’éditeur' "$API/forms/$FORM_ID" -c "$JAR" -b "$JAR"
+expect 200 'enregistrement depuis l’éditeur (mot de passe à part)' -X PUT "$API/forms/$FORM_ID" \
+  -c "$JAR" -b "$JAR" -H 'Content-Type: application/json' \
+  -d '{"title":"E2E","description":"","schema":{"fields":[{"id":"f1","type":"email"}],"settings":{"access":{"password":"e2e-secret"},"submission":{},"notifications":{}}}}'
+if ! json "$BODY" 'd.data.title === "E2E" && d.data.schema.settings.access.password === "e2e-secret"' \
+  | grep -q true; then
+  echo "FAIL enregistrement : $BODY"; FAILURES=$((FAILURES + 1))
+fi
+expect 200 'description assainie à l’écriture' -X PUT "$API/forms/$FORM_ID" -c "$JAR" -b "$JAR" \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"E2E","description":"<p onclick=\"x()\">ok</p><script>alert(1)</script>","schema":{"fields":[]}}'
+if ! json "$BODY" 'd.data.description === "<p>ok</p>"' | grep -q true; then
+  echo "FAIL assainissement : $BODY"; FAILURES=$((FAILURES + 1))
+fi
+expect 422 'enregistrement invalide refusé' -X PUT "$API/forms/$FORM_ID" -c "$JAR" -b "$JAR" \
+  -H 'Content-Type: application/json' -d '{"title":"","description":"","schema":{"fields":[]}}'
+expect 404 'formulaire inconnu' "$API/forms/00000000-0000-4000-8000-000000000000" \
+  -c "$JAR" -b "$JAR"
+# Image PNG de 1 × 1 pixel.
+printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' \
+  | base64 -d > "$LOGO"
+printf 'pas une image' > "$OLD_JAR.txt"
+# Chemins lisibles par curl (Windows : curl natif sous Git Bash).
+native() { if command -v cygpath > /dev/null; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
+expect 200 'envoi du logo' -X POST "$API/forms/$FORM_ID/branding/logo" -c "$JAR" -b "$JAR" \
+  -F "file=@$(native "$LOGO");type=image/png;filename=logo.png"
+LOGO_URL=$(json "$BODY" 'd.data.url')
+expect 200 'logo servi' "$BASE$LOGO_URL"
+expect 422 'faux logo refusé' -X POST "$API/forms/$FORM_ID/branding/logo" -c "$JAR" -b "$JAR" \
+  -F "file=@$(native "$OLD_JAR.txt");type=image/png;filename=logo.png"
+expect 204 'retrait du logo' -X DELETE "$API/forms/$FORM_ID/branding/logo" -c "$JAR" -b "$JAR"
+expect 404 'logo retiré introuvable' "$BASE$LOGO_URL"
+expect 200 'réponses du formulaire (vide)' "$API/forms/$FORM_ID/responses?perPage=10" -c "$JAR" -b "$JAR"
+[ "$(json "$BODY" 'd.data.length === 0 && d.metadata.perPage === 10')" = true ] \
+  || { echo "FAIL réponses : $BODY"; exit 1; }
+expect 422 'pagination invalide refusée' "$API/forms/$FORM_ID/responses?perPage=500" -c "$JAR" -b "$JAR"
+expect 200 'statistiques du tableau de bord' "$API/dashboard/stats" -c "$JAR" -b "$JAR"
+[ "$(json "$BODY" 'd.data.formsCount === 2 && d.data.totalResponses === 0')" = true ] \
+  || { echo "FAIL statistiques : $BODY"; exit 1; }
+expect 200 'publication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
+  -H 'Content-Type: application/json' -d '{"status":"published"}'
+expect 200 'dépublication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
+  -H 'Content-Type: application/json' -d '{"status":"draft"}'
+expect 201 'création d’un formulaire à supprimer' -X POST "$API/forms" -c "$JAR" -b "$JAR"
+DOOMED_ID=$(json "$BODY" 'd.data.id')
+expect 204 'suppression' -X DELETE "$API/forms/$DOOMED_ID" -c "$JAR" -b "$JAR"
+expect 404 'formulaire supprimé introuvable' "$API/forms/$DOOMED_ID" -c "$JAR" -b "$JAR"
+expect 200 'liste des formulaires (2)' "$API/forms" -c "$JAR" -b "$JAR"
+if ! json "$BODY" 'd.data.length === 2 && d.data.every((f) => f.responseCount === 0)' \
+  | grep -q true; then
+  echo "FAIL liste des formulaires : $BODY"; FAILURES=$((FAILURES + 1))
+fi
 expect 204 'déconnexion' -X POST "$API/account/logout" -c "$JAR" -b "$JAR"
 expect 401 'ancien cookie refusé après déconnexion' "$API/account/profile" -b "$OLD_JAR"
 

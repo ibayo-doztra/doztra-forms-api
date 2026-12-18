@@ -1,0 +1,20 @@
+{
+  "description": "Clés inconnues retirées, pas refusées",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "short_text",
+        "color": "red"
+      }
+    ],
+    "extra": true,
+    "settings": {
+      "access": {
+        "theme": "dark"
+      },
+      "submission": {},
+      "notifications": {}
+    }
+  }
+}

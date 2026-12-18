@@ -1,0 +1,11 @@
+{
+  "description": "Type de champ inconnu",
+  "schema": {
+    "fields": [
+      {
+        "id": "f1",
+        "type": "signature"
+      }
+    ]
+  }
+}
