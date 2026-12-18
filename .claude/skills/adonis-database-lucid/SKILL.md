@@ -55,7 +55,7 @@ export default class extends BaseSchema {
 ```
 
 Règles :
-- Clés primaires **UUID** partout (les id existants sont repris à l'import). La table
+- Clés primaires **UUID** partout, attribuées par l'API (aucune reprise de données). La table
   `auth_access_tokens` du kit est supprimée (pas de jetons) ; la table `sessions` vient de
   `node ace make:session-table` et sa colonne `user_id` doit pouvoir contenir un UUID.
 - Première migration : `CREATE EXTENSION IF NOT EXISTS citext` et `pgcrypto`.
