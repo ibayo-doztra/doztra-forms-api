@@ -57,7 +57,10 @@ test.group('public.forms.show', (group) => {
     const response = await client.get(`/api/v1/public/forms/${form.id}`)
 
     response.assertStatus(200)
-    assert.deepEqual(response.body(), {
+    const { submissionToken, ...rest } = (response.body() as any).data
+    assert.isString(submissionToken)
+    assert.notInclude(submissionToken, form.id)
+    assert.deepEqual({ data: rest }, {
       data: {
         id: form.id,
         title: 'Inscriptions',

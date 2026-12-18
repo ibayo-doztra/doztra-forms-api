@@ -4,6 +4,7 @@ import Response from '#models/response'
 import { ERROR_MESSAGES } from '#exceptions/messages'
 import { FormFactory } from '#database/factories/form_factory'
 import { FORM_PASSWORD_ATTEMPTS } from '#services/form_password_guard'
+import { asHuman } from '#tests/helpers/public_form'
 
 const TOO_MANY = { errors: [{ message: ERROR_MESSAGES.tooManyRequests }] } as any
 
@@ -66,7 +67,7 @@ test.group('limites du formulaire public (PRD S4, S14, S15)', (group) => {
       client
         .post(`/api/v1/public/forms/${id}/responses`)
         .headers(fromIp(ip))
-        .json({ data: { nom: 'Ada' } })
+        .json({ ...asHuman(id), data: { nom: 'Ada' } })
 
     for (let i = 0; i < 20; i++) await expectStatus(submit(form.id, '198.51.100.1'), 201)
     const blocked = await submit(form.id, '198.51.100.1')
@@ -93,7 +94,7 @@ test.group('limites du formulaire public (PRD S4, S14, S15)', (group) => {
       client
         .post(`/api/v1/public/forms/${form.id}/responses`)
         .headers(fromIp(ip))
-        .json({ data: {}, password })
+        .json({ ...asHuman(form.id), data: {}, password })
 
     for (let i = 0; i < FORM_PASSWORD_ATTEMPTS; i++) {
       const wrong = await submit(`essai-${i}`)
@@ -120,7 +121,7 @@ test.group('limites du formulaire public (PRD S4, S14, S15)', (group) => {
       client
         .post(`/api/v1/public/forms/${form.id}/responses`)
         .headers(fromIp('192.0.2.9'))
-        .json({ data: {}, password })
+        .json({ ...asHuman(form.id), data: {}, password })
 
     for (let i = 0; i < FORM_PASSWORD_ATTEMPTS - 1; i++) await expectStatus(submit('faux'), 403)
     await expectStatus(submit('ouvre-toi'), 201)

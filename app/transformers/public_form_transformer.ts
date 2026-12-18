@@ -20,6 +20,7 @@ export default class PublicFormTransformer extends BaseTransformer<Form> {
       schema: this.details.schema,
       passwordRequired: this.details.passwordRequired,
       closeAt: this.details.closeAt,
+      submissionToken: this.details.submissionToken,
     }
   }
 }

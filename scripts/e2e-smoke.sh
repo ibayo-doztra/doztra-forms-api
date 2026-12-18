@@ -157,11 +157,18 @@ expect 200 'statistiques du tableau de bord' "$API/dashboard/stats" -c "$JAR" -b
 expect 200 'publication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
   -H 'Content-Type: application/json' -d '{"status":"published"}'
 expect 200 'formulaire public (sans session)' "$API/public/forms/$FORM_ID"
-if ! json "$BODY" 'Object.keys(d.data).sort().join() === "closeAt,description,id,passwordRequired,schema,title" && Object.keys(d.data.schema).sort().join() === "branding,fields"' | grep -q true; then
+if ! json "$BODY" 'Object.keys(d.data).sort().join() === "closeAt,description,id,passwordRequired,schema,submissionToken,title" && Object.keys(d.data.schema).sort().join() === "branding,fields"' | grep -q true; then
   echo "FAIL formulaire public : $BODY"; FAILURES=$((FAILURES + 1))
 fi
+SUBMISSION_TOKEN=$(json "$BODY" 'd.data.submissionToken')
+# Anti-robots (E4-05) : envoi accepté seulement après le délai minimal, champ leurre vide.
+sleep 3
 expect 201 'réponse d’un visiteur (sans session)' -X POST "$API/public/forms/$FORM_ID/responses" \
-  -H 'Content-Type: application/json' -d '{"data":{}}'
+  -H 'Content-Type: application/json' \
+  -d '{"data":{},"website":"","submissionToken":"'"$SUBMISSION_TOKEN"'"}'
+expect 201 'robot : fausse réussite (comptée plus bas : non enregistrée)' -X POST \
+  "$API/public/forms/$FORM_ID/responses" -H 'Content-Type: application/json' \
+  -d '{"data":{},"website":"https://spam.example","submissionToken":"'"$SUBMISSION_TOKEN"'"}'
 expect 422 'réponse mal formée refusée' -X POST "$API/public/forms/$FORM_ID/responses" \
   -H 'Content-Type: application/json' -d '{"data":"x"}'
 expect 200 'dépublication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
