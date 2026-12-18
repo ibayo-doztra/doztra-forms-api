@@ -39,6 +39,9 @@ export interface ApiDefinition {
   public: {
     forms: {
       show: typeof routes['public.forms.show']
+      responses: {
+        store: typeof routes['public.forms.responses.store']
+      }
     }
   }
   dashboard: {

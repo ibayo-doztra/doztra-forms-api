@@ -70,6 +70,9 @@ router
     router
       .group(() => {
         router.get('forms/:id', [controllers.PublicForms, 'show']).as('forms.show')
+        router
+          .post('forms/:id/responses', [controllers.PublicResponses, 'store'])
+          .as('forms.responses.store')
       })
       .prefix('public')
       .as('public')
