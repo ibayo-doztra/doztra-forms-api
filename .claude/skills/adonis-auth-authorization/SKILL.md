@@ -225,6 +225,15 @@ droits consomme aussi son quota. Aucun paramètre de tri n'est accepté : chaque
 fixe, et un paramètre inconnu est ignoré. Les filtres sont en `vine.enum`, et les recherches en
 `containsPattern` sur des colonnes fixes.
 
+Matrice (E5-06) : `tests/functional/backoffice/access_matrix.spec.ts` lit les routes
+`backoffice.*` dans le routeur. **Une nouvelle route du backoffice doit y être déclarée** avec
+sa permission (`REQUIRED`), et, si c'est une écriture, avec son action d'audit (`WRITES`). Sinon
+la suite échoue. Elle vérifie, pour chaque route :
+- les 15 permissions une à une ;
+- super-admin, créateur sans rôle, permissions sans rôle, et visiteur sans session ;
+- pour chaque écriture, une ligne d'audit avec l'auteur et la cible ;
+- pour chaque écriture sur un compte, un refus sur son propre compte.
+
 ## Audit
 
 Chaque écriture backoffice appelle, dans la même transaction que l'écriture :
