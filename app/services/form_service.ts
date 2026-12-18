@@ -44,7 +44,7 @@ export default class FormService {
   static list(user: Pick<User, 'id'>): Promise<Form[]> {
     return FormModel.query()
       .withScopes((scopes) => scopes.ownedBy(user))
-      .select('id', 'title', 'status', 'created_at', 'updated_at')
+      .select('id', 'title', 'description', 'status', 'created_at', 'updated_at')
       .withCount('responses')
       .orderBy('updated_at', 'desc')
       .orderBy('id', 'asc')
