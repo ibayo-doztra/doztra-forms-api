@@ -1,6 +1,7 @@
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 import BusinessException from '#exceptions/business_exception'
 import { ERROR_MESSAGES, messageForClientError } from '#exceptions/messages'
+import { errors as limiterErrors } from '@adonisjs/limiter'
 
 /**
  * Toutes les erreurs répondent { errors: [{ message }] } (422 : { errors: [{ field, message,
@@ -20,6 +21,11 @@ export default class HttpExceptionHandler extends ExceptionHandler {
   async handle(error: unknown, ctx: HttpContext) {
     if (error instanceof BusinessException) {
       return this.respond(ctx, error.status, error.message)
+    }
+
+    // Limite de débit : le client sait quand réessayer (secondes), rien de plus.
+    if (error instanceof limiterErrors.E_TOO_MANY_REQUESTS) {
+      ctx.response.header('Retry-After', String(error.response.availableIn))
     }
 
     const httpError = this.toHttpError(error)

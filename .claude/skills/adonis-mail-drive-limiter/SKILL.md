@@ -96,3 +96,9 @@ Usage : `router.post('auth/login', …).use(loginThrottle)`. Réponse 429 avec m
 (« Trop de tentatives. Patientez quelques minutes avant de réessayer. »). Derrière un proxy, configurer la
 confiance dans `X-Forwarded-For` (`config/app.ts`, `trustProxy`) sinon toutes les requêtes
 partagent la même adresse. En test : magasin `memory` et remise à zéro entre les tests.
+
+En place (E2-05, `start/limiter.ts`) : `loginThrottle` (IP + email normalisé, blocage 5 min),
+`signupThrottle` (IP), `resendVerificationThrottle` (3/h **par email seul**, pour qu'aucune boîte
+ne soit inondée depuis plusieurs adresses). Magasin `LIMITER_STORE` (défaut `database`, table
+`rate_limits` ; `memory` dans `.env.test`, vidé avant chaque test par `tests/bootstrap.ts`). Le
+gestionnaire d'erreurs renvoie le message 429 français et l'en-tête `Retry-After`.
