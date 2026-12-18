@@ -6,7 +6,6 @@ import { appEnv } from '#config/app'
 
 /**
  * Actions tracées (PRD F-B5). Liste fermée : elle sert aussi au filtre du journal (E5-05).
- * Les lignes reprises de l'ancien système gardent leur action d'origine.
  */
 export const AUDIT_ACTIONS = [
   'users.role.grant',
