@@ -2,6 +2,7 @@ import { test } from '@japa/runner'
 import { errors as lucidErrors } from '@adonisjs/lucid'
 import testUtils from '@adonisjs/core/services/test_utils'
 import HttpExceptionHandler from '#exceptions/handler'
+import { errors as bouncerErrors, AuthorizationResponse } from '@adonisjs/bouncer'
 import BusinessException from '#exceptions/business_exception'
 import { ERROR_MESSAGES } from '#exceptions/messages'
 
@@ -12,6 +13,22 @@ async function render(error: unknown) {
 }
 
 test.group('HttpExceptionHandler.handle', () => {
+  test('refus Bouncer : garde le statut de la policy, message français', async ({ assert }) => {
+    const notFound = new bouncerErrors.E_AUTHORIZATION_FAILURE(
+      AuthorizationResponse.deny('Not found', 404)
+    )
+    const forbidden = new bouncerErrors.E_AUTHORIZATION_FAILURE(AuthorizationResponse.deny())
+
+    assert.deepEqual(await render(notFound), {
+      status: 404,
+      body: { errors: [{ message: ERROR_MESSAGES.notFound }] },
+    })
+    assert.deepEqual(await render(forbidden), {
+      status: 403,
+      body: { errors: [{ message: ERROR_MESSAGES.forbidden }] },
+    })
+  })
+
   test('masque une erreur SQL derrière le message générique', async ({ assert }) => {
     const error = Object.assign(new Error('insert into "users" - duplicate key value violates'), {
       code: '23505',
