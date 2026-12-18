@@ -176,6 +176,24 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"users"],[1,"id"]],
     types: placeholder as Registry['backoffice.users.destroy']['types'],
   },
+  'backoffice.forms.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/backoffice/forms',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"forms"]],
+    types: placeholder as Registry['backoffice.forms.index']['types'],
+  },
+  'backoffice.forms.update_status': {
+    methods: ["PATCH"],
+    pattern: '/api/v1/backoffice/forms/:id/status',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"forms"],[1,"id"],[0,"status"]],
+    types: placeholder as Registry['backoffice.forms.update_status']['types'],
+  },
+  'backoffice.forms.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/backoffice/forms/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"forms"],[1,"id"]],
+    types: placeholder as Registry['backoffice.forms.destroy']['types'],
+  },
   'dashboard.stats': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/dashboard/stats',

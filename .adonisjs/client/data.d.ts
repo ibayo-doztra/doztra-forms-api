@@ -5,6 +5,7 @@
 
 /// <reference path="./manifest.d.ts" />
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
+import type BackofficeFormTransformer from '#transformers/backoffice_form_transformer'
 import type BackofficeUserTransformer from '#transformers/backoffice_user_transformer'
 import type FormEditorTransformer from '#transformers/form_editor_transformer'
 import type FormTransformer from '#transformers/form_transformer'
@@ -13,6 +14,10 @@ import type ResponseTransformer from '#transformers/response_transformer'
 import type UserTransformer from '#transformers/user_transformer'
 
 export namespace Data {
+  export type BackofficeForm = InferData<BackofficeFormTransformer>
+  export namespace BackofficeForm {
+    export type Variants = InferVariants<BackofficeFormTransformer>
+  }
   export type BackofficeUser = InferData<BackofficeUserTransformer>
   export namespace BackofficeUser {
     export type Variants = InferVariants<BackofficeUserTransformer>

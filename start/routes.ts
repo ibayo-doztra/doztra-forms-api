@@ -119,6 +119,25 @@ router
           .as('users')
           .where('id', router.matchers.uuid())
           .where('role', /^(superadmin|backoffice)$/)
+
+        router
+          .group(() => {
+            router
+              .get('/', [controllers.backoffice.Forms, 'index'])
+              .as('index')
+              .use(middleware.backoffice({ section: 'forms', level: 'read' }))
+            router
+              .patch(':id/status', [controllers.backoffice.Forms, 'updateStatus'])
+              .as('update_status')
+              .use(middleware.backoffice({ section: 'forms', level: 'write' }))
+            router
+              .delete(':id', [controllers.backoffice.Forms, 'destroy'])
+              .as('destroy')
+              .use(middleware.backoffice({ section: 'forms', level: 'delete' }))
+          })
+          .prefix('forms')
+          .as('forms')
+          .where('id', router.matchers.uuid())
       })
       .prefix('backoffice')
       .as('backoffice')
