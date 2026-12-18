@@ -68,6 +68,14 @@ router
       .use(middleware.auth())
 
     router
+      .group(() => {
+        router.get('forms/:id', [controllers.PublicForms, 'show']).as('forms.show')
+      })
+      .prefix('public')
+      .as('public')
+      .where('id', router.matchers.uuid())
+
+    router
       .get('dashboard/stats', [controllers.Dashboard, 'stats'])
       .as('dashboard.stats')
       .use(middleware.auth())
