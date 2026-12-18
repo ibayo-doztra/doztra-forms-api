@@ -57,6 +57,14 @@ export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
  * Learn more - https://japa.dev/docs/test-suites#lifecycle-hooks
  */
 export const configureSuite: Config['configureSuite'] = (suite) => {
+  // Compteurs de débit remis à zéro avant chaque test : un test n'hérite pas des essais d'un autre.
+  const clearLimits = async () => {
+    const { default: limiter } = await import('@adonisjs/limiter/services/main')
+    await limiter.clear(['memory'])
+  }
+  suite.onGroup((group) => group.each.setup(clearLimits))
+  suite.onTest((test) => test.setup(clearLimits))
+
   if (['browser', 'functional', 'e2e'].includes(suite.name)) {
     return suite.setup(() => testUtils.httpServer().start())
   }

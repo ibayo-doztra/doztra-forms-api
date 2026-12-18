@@ -2,6 +2,8 @@
 # Parcours de bout en bout contre un serveur démarré (build de production en CI).
 # Usage : MAILPIT_URL=http://127.0.0.1:8025 bash scripts/e2e-smoke.sh http://127.0.0.1:3333
 # MAILPIT_URL est obligatoire : la connexion exige l'adresse confirmée par le lien de l'email.
+# Limites de débit : 2 inscriptions par passage ; au-delà de 2 passages par heure contre le même
+# serveur, vider la table rate_limits.
 # À enrichir à chaque lot : un parcours par fonctionnalité livrée (voir docs/CI-CD.md).
 set -euo pipefail
 
@@ -73,9 +75,16 @@ expect 403 'connexion refusée tant que l’adresse n’est pas confirmée' -X P
   expect 400 'lien de confirmation déjà utilisé' -X POST "$API/auth/verify-email" \
     -H 'Content-Type: application/json' -d "{\"token\":\"$TOKEN\"}"
 }
-expect 202 'renvoi de confirmation (réponse identique pour un email inconnu)' -X POST \
-  "$API/auth/resend-verification" -H 'Content-Type: application/json' \
-  -d '{"email":"inconnu-e2e@example.com"}'
+# Renvoi de confirmation : réponse identique pour un email inconnu, puis limite de 3 par heure
+# et par email (compteurs en base, PRD S4).
+UNKNOWN="inconnu-$EMAIL"
+for i in 1 2 3; do
+  expect 202 "renvoi de confirmation $i/3 (réponse identique pour un email inconnu)" -X POST \
+    "$API/auth/resend-verification" -H 'Content-Type: application/json' \
+    -d "{\"email\":\"$UNKNOWN\"}"
+done
+expect 429 'renvoi de confirmation limité' -X POST "$API/auth/resend-verification" \
+  -H 'Content-Type: application/json' -d "{\"email\":\"$UNKNOWN\"}"
 
 expect 400 'connexion avec un mauvais mot de passe' -X POST "$API/auth/login" \
   -H 'Content-Type: application/json' -d "{\"email\":\"$EMAIL\",\"password\":\"mauvais\"}"

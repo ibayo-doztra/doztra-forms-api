@@ -120,6 +120,17 @@ export class FormSchema extends BaseModel {
   declare updatedAt: DateTime
 }
 
+export class RateLimitSchema extends BaseModel {
+  static $columns = ['expire', 'key', 'points'] as const
+  $columns = RateLimitSchema.$columns
+  @column()
+  declare expire: bigint | number | null
+  @column({ isPrimary: true })
+  declare key: string
+  @column()
+  declare points: number
+}
+
 export class ResponseSchema extends BaseModel {
   static $columns = ['data', 'formId', 'id', 'submittedAt'] as const
   $columns = ResponseSchema.$columns

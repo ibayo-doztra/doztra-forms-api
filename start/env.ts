@@ -65,4 +65,10 @@ export default await Env.create(new URL('../', import.meta.url), {
    */
   GOOGLE_CLIENT_ID: Env.schema.string.optional(),
   GOOGLE_CLIENT_SECRET: Env.schema.secret.optional(),
+
+  /**
+   * Limites de débit (E2-05) : compteurs en base (table rate_limits) par défaut ; `memory`
+   * pour les tests.
+   */
+  LIMITER_STORE: Env.schema.enum.optional(['database', 'memory'] as const),
 })
