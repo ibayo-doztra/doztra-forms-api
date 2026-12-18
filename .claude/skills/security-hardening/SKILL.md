@@ -153,6 +153,10 @@ supprime tout ce qui permet de **découvrir** des données.
 
 Les limites par IP utilisent `request.ip()`. L'en-tête `X-Forwarded-For` n'est cru que depuis
 `TRUSTED_PROXIES` (défaut `loopback`, `config/app.ts`).
+- **Dans Docker** (E8-01, vérifié) : l'API voit l'adresse de la passerelle du réseau Docker
+  (`172.x`), et non `127.0.0.1`. Sans `TRUSTED_PROXIES` qui l'inclut (par exemple
+  `loopback,172.16.0.0/12`), `X-Forwarded-For` est ignoré, et tous les visiteurs partagent les
+  mêmes limites.
 - Le relais `/api` et le **rendu serveur** de `/f/:formId` (appel direct à `API_URL`) transmettent
   l'IP du visiteur : en-tête reçu du frontal, auquel s'ajoute l'adresse du pair. Chaque visiteur
   garde ainsi son propre quota.

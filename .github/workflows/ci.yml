@@ -187,6 +187,81 @@ jobs:
         if: always()
         run: cat build/server.log || true
 
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck]
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: doztra
+          POSTGRES_PASSWORD: doztra
+          POSTGRES_DB: doztra_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U doztra -d doztra_test" --health-interval 5s --health-timeout 5s --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.27
+        env:
+          MP_SMTP_AUTH_ACCEPT_ANY: '1'
+          MP_SMTP_AUTH_ALLOW_INSECURE: '1'
+        ports: ['1025:1025', '8025:8025']
+    # Image de production (Dockerfile) : construite, migrée, démarrée, puis parcours e2e complet.
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construire l'image
+        run: docker build -t doztra-forms-api:ci .
+      - name: Variables du conteneur
+        run: |
+          cat > ci.env <<EOF
+          APP_KEY=$(openssl rand -base64 32)
+          APP_URL=http://127.0.0.1:3333
+          APP_ENV=staging
+          HOST=127.0.0.1
+          LOG_LEVEL=info
+          FRONTEND_URL=https://forms.example.test
+          SESSION_DRIVER=database
+          DB_HOST=127.0.0.1
+          DB_PORT=5432
+          DB_USER=doztra
+          DB_PASSWORD=doztra
+          DB_DATABASE=doztra_test
+          MAIL_FROM_ADDRESS=no-reply@forms.example.test
+          SMTP_HOST=127.0.0.1
+          SMTP_PORT=1025
+          SMTP_USERNAME=e2e
+          SMTP_PASSWORD=e2e
+          GOOGLE_CLIENT_ID=e2e-google-client-id
+          GOOGLE_CLIENT_SECRET=e2e-google-client-secret
+          EOF
+      - name: Migrations (même image)
+        run: docker run --rm --network host --env-file ci.env doztra-forms-api:ci node ace migration:run --force
+      - name: Démarrer le conteneur
+        run: |
+          docker run -d --name api --network host --env-file ci.env doztra-forms-api:ci
+          for i in $(seq 1 30); do
+            curl -fsS "$APP_URL/api/v1/health" > /dev/null && exit 0
+            sleep 1
+          done
+          docker logs api; exit 1
+      - name: Parcours de bout en bout
+        env:
+          FRONTEND_URL: https://forms.example.test
+          MAILPIT_URL: http://127.0.0.1:8025
+        run: bash scripts/e2e-smoke.sh "$APP_URL"
+      - name: Contrôle de santé de l'image et utilisateur non root
+        run: |
+          for i in $(seq 1 12); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' api)" = healthy ] && break
+            sleep 5
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' api)" = healthy
+          test "$(docker exec api id -u)" != 0
+      - name: Journal du conteneur
+        if: always()
+        run: docker logs api || true
+
   security:
     name: security
     runs-on: ubuntu-latest
