@@ -1,6 +1,6 @@
-import User from '#models/user'
 import { loginValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
+import AuthenticationService from '#services/authentication_service'
 import UserTransformer from '#transformers/user_transformer'
 
 export default class SessionsController {
@@ -11,11 +11,11 @@ export default class SessionsController {
   async store({ request, auth, session, serialize }: HttpContext) {
     const { email, password } = await request.validateUsing(loginValidator)
 
-    const user = await User.verifyCredentials(email, password)
+    const user = await AuthenticationService.attempt(email, password)
     await auth.use('web').login(user)
     await session.tag(user.id)
 
-    return serialize(UserTransformer.transform(user))
+    return serialize(UserTransformer.transform(user).useVariant('toAccount'))
   }
 
   /**
