@@ -27,6 +27,8 @@ router
         router
           .post('resend-verification', [controllers.EmailVerifications, 'resend'])
           .as('resend_verification')
+        router.get('google/redirect', [controllers.GoogleAuth, 'redirect']).as('google_redirect')
+        router.get('google/callback', [controllers.GoogleAuth, 'callback']).as('google_callback')
       })
       .prefix('auth')
       .as('auth')

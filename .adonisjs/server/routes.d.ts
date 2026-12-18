@@ -9,15 +9,21 @@ export type ScannedRoutes = {
     'auth.login': { paramsTuple?: []; params?: {} }
     'auth.verify_email': { paramsTuple?: []; params?: {} }
     'auth.resend_verification': { paramsTuple?: []; params?: {} }
+    'auth.google_redirect': { paramsTuple?: []; params?: {} }
+    'auth.google_callback': { paramsTuple?: []; params?: {} }
     'account.profile': { paramsTuple?: []; params?: {} }
     'account.logout': { paramsTuple?: []; params?: {} }
   }
   GET: {
     'health': { paramsTuple?: []; params?: {} }
+    'auth.google_redirect': { paramsTuple?: []; params?: {} }
+    'auth.google_callback': { paramsTuple?: []; params?: {} }
     'account.profile': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
     'health': { paramsTuple?: []; params?: {} }
+    'auth.google_redirect': { paramsTuple?: []; params?: {} }
+    'auth.google_callback': { paramsTuple?: []; params?: {} }
     'account.profile': { paramsTuple?: []; params?: {} }
   }
   POST: {
