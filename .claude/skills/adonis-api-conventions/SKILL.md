@@ -140,9 +140,11 @@ Messages de validation en français : fournisseur de messages VineJS dans `start
 Matrice d'accès (E3-08) : `tests/functional/forms/access_matrix.spec.ts` lit le routeur et
 teste **chaque** route `forms.*` et `dashboard.*` : 401 sans session ; 404 sans effet pour le
 formulaire d'un autre, un id inconnu ou mal formé ; 403 sans effet pour une écriture d'une autre
-origine. Elle exige aussi un `test.group('<nom de route>')` (cas nominal, 422) dans
-`tests/functional`. Une nouvelle route de ces groupes est donc couverte d'office, ou fait
-échouer la suite tant que son fichier de test manque. Étendre `SCOPES` pour un nouveau groupe
+origine. Une nouvelle route de ces groupes est couverte d'office.
+
+Couverture (E4-04) : `tests/functional/route_names.spec.ts` exige, pour **chaque** route de
+l'API, un `test.group('<nom exact de la route>')` dans `tests/functional`, qui contient le cas
+nominal et les erreurs propres à la route. La suite échoue tant qu'il manque. Étendre `SCOPES` pour un nouveau groupe
 (backoffice : matrice à part, avec les permissions).
 
 Sérialisation :
