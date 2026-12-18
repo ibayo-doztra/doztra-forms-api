@@ -27,12 +27,30 @@ export function imageTypeOf(head: Buffer): ImageType | null {
   if (head.toString('latin1', 0, 4) === 'RIFF' && head.toString('latin1', 8, 12) === 'WEBP') {
     return 'webp'
   }
-  if (SVG_START.test(head.toString('utf8'))) return 'svg'
+  if (isSvg(head.toString('utf8'))) return 'svg'
   return null
 }
 
 /**
  * Document SVG : BOM, déclaration XML, commentaires et DOCTYPE facultatifs, puis `<svg`.
+ * Lecture linéaire, sans expression régulière à retour arrière (ReDoS).
  */
-const SVG_START =
-  /^\uFEFF?\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg[\s>]/i
+function isSvg(text: string): boolean {
+  let at = text.charCodeAt(0) === 0xfeff ? 1 : 0
+  for (;;) {
+    while (at < text.length && /\s/.test(text[at])) at++
+    const prologue = PROLOGUE_PARTS.find(([start]) => text.startsWith(start, at))
+    if (!prologue) break
+    const end = text.indexOf(prologue[1], at + prologue[0].length)
+    if (end === -1) return false
+    at = end + prologue[1].length
+  }
+  return text.slice(at, at + 4).toLowerCase() === '<svg' && /[\s>]/.test(text[at + 4] ?? '')
+}
+
+const PROLOGUE_PARTS: ReadonlyArray<readonly [string, string]> = [
+  ['<?xml', '?>'],
+  ['<!--', '-->'],
+  ['<!DOCTYPE', '>'],
+  ['<!doctype', '>'],
+]
