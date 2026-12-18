@@ -17,12 +17,20 @@ export default class FormTransformer extends BaseTransformer<Form> {
   }
 
   /**
-   * Ligne de la liste du tableau de bord : nombre de réponses compté en SQL
+   * Ligne de la liste du tableau de bord : description (HTML déjà assaini à l'écriture, dont
+   * l'écran affiche un extrait en texte) et nombre de réponses compté en SQL
    * (`withCount('responses')`).
    */
   toListItem() {
     return {
-      ...this.pick(this.resource, ['id', 'title', 'status', 'createdAt', 'updatedAt']),
+      ...this.pick(this.resource, [
+        'id',
+        'title',
+        'description',
+        'status',
+        'createdAt',
+        'updatedAt',
+      ]),
       responseCount: Number(this.resource.$extras.responses_count ?? 0),
     }
   }

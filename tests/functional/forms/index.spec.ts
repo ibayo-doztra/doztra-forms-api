@@ -19,7 +19,11 @@ test.group('forms.index', (group) => {
     })
       .with('responses', 3)
       .create()
-    const recent = await FormFactory.merge({ ownerId: user.id, title: 'Récent' })
+    const recent = await FormFactory.merge({
+      ownerId: user.id,
+      title: 'Récent',
+      description: '<p>Inscriptions <strong>2027</strong></p>',
+    })
       .apply('published')
       .create()
 
@@ -34,8 +38,10 @@ test.group('forms.index', (group) => {
         [old.id, 3, 'draft'],
       ]
     )
+    assert.equal(data[0].description, '<p>Inscriptions <strong>2027</strong></p>')
     assert.deepEqual(Object.keys(data[0]).sort(), [
       'createdAt',
+      'description',
       'id',
       'responseCount',
       'status',
