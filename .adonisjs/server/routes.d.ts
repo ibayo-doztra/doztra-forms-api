@@ -35,6 +35,10 @@ export type ScannedRoutes = {
     'backoffice.forms.index': { paramsTuple?: []; params?: {} }
     'backoffice.forms.update_status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'backoffice.forms.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'backoffice.responses.index': { paramsTuple?: []; params?: {} }
+    'backoffice.responses.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'backoffice.audit_logs.index': { paramsTuple?: []; params?: {} }
+    'backoffice.stats': { paramsTuple?: []; params?: {} }
     'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   GET: {
@@ -50,6 +54,9 @@ export type ScannedRoutes = {
     'backoffice.context': { paramsTuple?: []; params?: {} }
     'backoffice.users.index': { paramsTuple?: []; params?: {} }
     'backoffice.forms.index': { paramsTuple?: []; params?: {} }
+    'backoffice.responses.index': { paramsTuple?: []; params?: {} }
+    'backoffice.audit_logs.index': { paramsTuple?: []; params?: {} }
+    'backoffice.stats': { paramsTuple?: []; params?: {} }
     'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
@@ -65,6 +72,9 @@ export type ScannedRoutes = {
     'backoffice.context': { paramsTuple?: []; params?: {} }
     'backoffice.users.index': { paramsTuple?: []; params?: {} }
     'backoffice.forms.index': { paramsTuple?: []; params?: {} }
+    'backoffice.responses.index': { paramsTuple?: []; params?: {} }
+    'backoffice.audit_logs.index': { paramsTuple?: []; params?: {} }
+    'backoffice.stats': { paramsTuple?: []; params?: {} }
     'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   POST: {
@@ -93,6 +103,7 @@ export type ScannedRoutes = {
     'backoffice.users.roles.revoke': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'role': ParamValue} }
     'backoffice.users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'backoffice.forms.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'backoffice.responses.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

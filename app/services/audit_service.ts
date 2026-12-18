@@ -53,4 +53,13 @@ export default class AuditService {
       { client: trx }
     )
   }
+
+  /**
+   * Journal pour le backoffice (PRD F-B5) : les lignes les plus récentes d'abord.
+   */
+  static recent(filters: { action?: AuditAction; limit: number }): Promise<AuditLog[]> {
+    const query = AuditLog.query().orderBy('created_at', 'desc').orderBy('id', 'asc')
+    if (filters.action) query.where('action', filters.action)
+    return query.limit(filters.limit)
+  }
 }

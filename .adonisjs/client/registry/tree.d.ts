@@ -62,6 +62,14 @@ export interface ApiDefinition {
       updateStatus: typeof routes['backoffice.forms.update_status']
       destroy: typeof routes['backoffice.forms.destroy']
     }
+    responses: {
+      index: typeof routes['backoffice.responses.index']
+      destroy: typeof routes['backoffice.responses.destroy']
+    }
+    auditLogs: {
+      index: typeof routes['backoffice.audit_logs.index']
+    }
+    stats: typeof routes['backoffice.stats']
   }
   dashboard: {
     stats: typeof routes['dashboard.stats']
