@@ -4,6 +4,7 @@ type ParamValue = string | number | bigint | boolean
 
 export type ScannedRoutes = {
   ALL: {
+    'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'health': { paramsTuple?: []; params?: {} }
     'auth.signup': { paramsTuple?: []; params?: {} }
     'auth.login': { paramsTuple?: []; params?: {} }
@@ -20,8 +21,11 @@ export type ScannedRoutes = {
     'forms.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'forms.update_status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'forms.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.branding.store': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
+    'forms.branding.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
   }
   GET: {
+    'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'health': { paramsTuple?: []; params?: {} }
     'auth.google_redirect': { paramsTuple?: []; params?: {} }
     'auth.google_callback': { paramsTuple?: []; params?: {} }
@@ -30,6 +34,7 @@ export type ScannedRoutes = {
     'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   HEAD: {
+    'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'health': { paramsTuple?: []; params?: {} }
     'auth.google_redirect': { paramsTuple?: []; params?: {} }
     'auth.google_callback': { paramsTuple?: []; params?: {} }
@@ -45,6 +50,7 @@ export type ScannedRoutes = {
     'account.logout': { paramsTuple?: []; params?: {} }
     'forms.store': { paramsTuple?: []; params?: {} }
     'forms.store_from_template': { paramsTuple?: []; params?: {} }
+    'forms.branding.store': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
   }
   PUT: {
     'forms.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -54,6 +60,7 @@ export type ScannedRoutes = {
   }
   DELETE: {
     'forms.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.branding.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

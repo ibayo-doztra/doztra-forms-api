@@ -7,6 +7,7 @@ import FormModel from '#models/form'
 import type User from '#models/user'
 import { FORM_TEMPLATES, type FormTemplate } from '#data/form_templates'
 import FormSchemaService from '#services/form_schema_service'
+import BrandingService, { type BrandingWithUrls } from '#services/branding_service'
 import type { FormField, FormSchemaDocument } from '#types/form_schema'
 import { defaultSettings } from '#services/form_schema_service'
 
@@ -14,7 +15,8 @@ import { defaultSettings } from '#services/form_schema_service'
  * Schéma tel que l'éditeur du propriétaire le reçoit : le mot de passe d'accès y est
  * ré-attaché (`settings.access.password`). Jamais renvoyé à un visiteur.
  */
-export type EditorFormSchema = Omit<FormSchemaDocument, 'settings'> & {
+export type EditorFormSchema = Omit<FormSchemaDocument, 'settings' | 'branding'> & {
+  branding?: BrandingWithUrls
   settings?: FormSchemaDocument['settings'] & {
     access: NonNullable<FormSchemaDocument['settings']>['access'] & { password: string }
   }
@@ -135,18 +137,21 @@ export default class FormService {
 
   /**
    * Supprime le formulaire (PRD F-F6) : ses réponses et son secret partent en cascade dans la
-   * base.
+   * base, puis ses fichiers sont supprimés.
    */
   static async delete(form: Form): Promise<void> {
     await form.delete()
+    await BrandingService.deleteFormFiles(form)
   }
 
   /**
-   * Schéma pour l'éditeur : lecture tolérante, puis mot de passe d'accès ré-attaché depuis
-   * `form_secrets`.
+   * Schéma pour l'éditeur : lecture tolérante, URL des images calculées, puis mot de passe
+   * d'accès ré-attaché depuis `form_secrets`.
    */
   static async editorSchema(form: Form): Promise<EditorFormSchema> {
-    const { settings, ...rest } = await FormSchemaService.safeParse(form.schema)
+    const { settings, branding, ...fields } = await FormSchemaService.safeParse(form.schema)
+    const rest: Omit<EditorFormSchema, 'settings'> = fields
+    if (branding) rest.branding = await BrandingService.withUrls(branding)
     if (!settings) return rest
 
     await form.load('secret')

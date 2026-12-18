@@ -69,6 +69,22 @@ Règles :
   (`drive.use().deleteAll(prefix)`), après la transaction.
 - Tests : `drive.fake()` (voir la doc), vérifier taille, type, et qu'un autre utilisateur reçoit 404.
 
+En place (E3-06) :
+- `BrandingService` (`app/services/branding_service.ts`) : envoi, remplacement, retrait,
+  `withUrls()` pour l'éditeur, `deleteFormFiles()` appelé par `FormService.delete`. Chemin écrit
+  en transaction (formulaire verrouillé) ; l'ancien fichier n'est supprimé qu'après, et seulement
+  s'il est rangé sous `{ownerId}/{formId}/` (un chemin abîmé en base ne vise jamais un autre).
+- Type réel : `#helpers/image_type` (PNG, JPEG, WebP, SVG) ; l'extension de la clé vient du
+  contenu, pas du nom. Message unique `INVALID_IMAGE_MESSAGE` (422).
+- Routes : `forms.branding.store` (`POST`, multipart `file`) → `{ data: { kind, path, url } }`,
+  `forms.branding.destroy` (`DELETE`) → 204 ; `kind` limité par la route (`logo|background`).
+- URL : `drive.use().getUrl(path)` donne `/uploads/…`, relatif au site (même origine).
+  `DRIVE_LOCATION` = dossier absolu des fichiers (défaut `storage/`, ignoré par git).
+- `/uploads` : fichier absent ou chemin refusé par Drive → 404 (gestionnaire d'erreurs) ; un
+  SVG servi par l'API reçoit la CSP de Shield (`default-src 'none'`) et `nosniff`.
+- Tests : PNG de test = vraie image 1 × 1 (le bodyparser lit aussi la signature) ; après un
+  changement du gestionnaire d'erreurs, redémarrer `ace serve` (pas rechargé à chaud).
+
 ## Limites de débit — `@adonisjs/limiter`
 
 ```sh

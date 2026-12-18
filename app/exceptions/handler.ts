@@ -11,6 +11,26 @@ import { errors as bouncerErrors } from '@adonisjs/bouncer'
  * pile, de requête SQL ni de message du pilote (CLAUDE.md, règle 6). Le détail est journalisé
  * par report(), avec l'identifiant de requête.
  */
+const DRIVE_KEY_ERRORS = new Set([
+  'E_PATH_TRAVERSAL_DETECTED',
+  'E_UNALLOWED_CHARACTERS',
+  'E_INVALID_KEY',
+])
+
+/**
+ * Cause racine d'une erreur du serveur de fichiers de Drive : fichier ou dossier inexistant.
+ */
+function isMissingFile(error: unknown): boolean {
+  let cause: unknown = error
+  while (cause && typeof cause === 'object' && 'cause' in cause && cause.cause) cause = cause.cause
+  if (!cause || typeof cause !== 'object') return false
+  const { code, message } = cause as { code?: unknown; message?: unknown }
+  return (
+    code === 'ENOENT' ||
+    (typeof message === 'string' && message.includes('Cannot get metadata of a directory'))
+  )
+}
+
 export default class HttpExceptionHandler extends ExceptionHandler {
   /**
    * Jamais de pile ni de page de débogage dans une réponse, même en dev : le détail est dans
@@ -37,6 +57,16 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     }
 
     const httpError = this.toHttpError(error)
+
+    // Chemin de fichier refusé par Drive (sortie du dossier, caractères interdits) : la
+    // ressource n'existe pas, ce n'est pas une panne.
+    // Fichier absent sous /uploads (image retirée ou remplacée) : 404, pas une panne.
+    if (
+      (httpError.code && DRIVE_KEY_ERRORS.has(httpError.code)) ||
+      (httpError.code === 'E_CANNOT_SERVE_FILE' && isMissingFile(httpError))
+    ) {
+      return this.respond(ctx, 404, ERROR_MESSAGES.notFound)
+    }
 
     if (httpError.code === 'E_VALIDATION_ERROR' && 'messages' in httpError) {
       return this.renderValidationErrorAsJSON(httpError, ctx)

@@ -3,6 +3,8 @@ node_modules
 build
 tmp/*
 !tmp/.gitkeep
+# Fichiers envoyés en dev (Drive, disque local)
+storage/
 
 # Secrets et déploiement (le dépôt est public : rien sur la topologie du serveur)
 deploy.sh
