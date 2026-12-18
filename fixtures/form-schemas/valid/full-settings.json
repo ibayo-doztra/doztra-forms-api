@@ -6,10 +6,7 @@
         "id": "q1",
         "type": "multiple_choice",
         "label": "Venez-vous ?",
-        "options": [
-          "Oui",
-          "Non"
-        ],
+        "options": ["Oui", "Non"],
         "required": true
       },
       {

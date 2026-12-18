@@ -25,10 +25,7 @@
         "id": "f4",
         "type": "multiple_choice",
         "label": "Choix",
-        "options": [
-          "A",
-          "B"
-        ],
+        "options": ["A", "B"],
         "allowOther": true,
         "otherLabel": "Autre"
       },
@@ -36,20 +33,13 @@
         "id": "f5",
         "type": "checkboxes",
         "label": "Cases",
-        "options": [
-          "X",
-          "Y",
-          "Z"
-        ]
+        "options": ["X", "Y", "Z"]
       },
       {
         "id": "f6",
         "type": "dropdown",
         "label": "Liste",
-        "options": [
-          "1",
-          "2"
-        ]
+        "options": ["1", "2"]
       },
       {
         "id": "f7",
