@@ -115,6 +115,66 @@ test.group('anti-robots de l’envoi (E4-05)', (group) => {
     assert.equal(await savedFor(form.id), 1)
   })
 
+  test('jeton à usage unique : un second envoi est une fausse réussite', async ({
+    client,
+    assert,
+  }) => {
+    const form = await publishedForm()
+    const body = { ...asHuman(form.id), data: { nom: 'Ada' } }
+
+    const first = await client.post(url(form.id)).json(body)
+    const replay = await client.post(url(form.id)).json(body)
+
+    first.assertStatus(201)
+    replay.assertStatus(201)
+    replay.assertBody(RECEIPT)
+    assert.equal(await savedFor(form.id), 1)
+  })
+
+  test('jeton rejoué en parallèle : une seule réponse enregistrée', async ({ client, assert }) => {
+    const form = await publishedForm()
+    const body = { ...asHuman(form.id), data: { nom: 'Ada' } }
+
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, () => client.post(url(form.id)).json(body))
+    )
+
+    assert.deepEqual(
+      responses.map((response) => response.status()),
+      [201, 201, 201, 201, 201]
+    )
+    assert.equal(await savedFor(form.id), 1)
+  })
+
+  test('un envoi refusé ne consomme pas le jeton (données corrigées puis renvoyées)', async ({
+    client,
+    assert,
+  }) => {
+    const form = await publishedForm()
+    const token = asHuman(form.id)
+
+    const invalid = await client.post(url(form.id)).json({ ...token, data: { nom: '' } })
+    const fixed = await client.post(url(form.id)).json({ ...token, data: { nom: 'Ada' } })
+
+    invalid.assertStatus(422)
+    fixed.assertStatus(201)
+    assert.equal(await savedFor(form.id), 1)
+  })
+
+  test('l’aléa du jeton n’apparaît pas dans les réponses vues par le créateur', async ({
+    client,
+    assert,
+  }) => {
+    const form = await publishedForm()
+    await client.post(url(form.id)).json({ ...asHuman(form.id), data: { nom: 'Ada' } })
+    const owner = await form.related('owner').query().firstOrFail()
+
+    const list = await client.get(`/api/v1/forms/${form.id}/responses`).loginAs(owner)
+
+    const [item] = (list.body() as { data: Record<string, unknown>[] }).data
+    assert.deepEqual(Object.keys(item).sort(), ['data', 'id', 'submittedAt'])
+  })
+
   test('parcours réel : jeton lu à l’ouverture, envoi après le délai minimal', async ({
     client,
     assert,

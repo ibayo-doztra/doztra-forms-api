@@ -141,7 +141,11 @@ supprime tout ce qui permet de **découvrir** des données.
   au moins 3 s. Sinon, **fausse réussite** : même 201 et même corps, sans insertion ni aucun
   autre contrôle, et une ligne de journal. Seul un formulaire non publié répond encore 404.
 - Le jeton **n'expire pas** : un humain qui laisse la page ouverte ne doit pas perdre sa
-  réponse. La réutilisation d'un jeton par un robot est freinée par les limites de débit.
+  réponse.
+- Le jeton est en revanche **à usage unique** : son aléa (`nonce`) est enregistré avec la
+  réponse (`responses.submission_nonce`, unique), et un jeton déjà consommé donne une fausse
+  réussite. Un envoi refusé (422, mot de passe faux) ne le consomme pas. Un robot doit donc
+  relire le formulaire avant chaque envoi, et tombe sous la limite de lecture (60/min).
 - Tests : `tests/functional/public/anti_bots.spec.ts` ; aide `asHuman(formId)` dans
   `tests/helpers/public_form.ts` pour tout test qui envoie une réponse.
 

@@ -67,8 +67,12 @@ export default class ResponseSubmissionService {
         honeypot: input.website,
         token: typeof input.submissionToken === 'string' ? input.submissionToken : undefined,
       }
-      if (!SubmissionGuard.looksHuman(form.id, signals)) {
-        logger.info({ formId: form.id }, 'envoi écarté par l’anti-robots')
+      const nonce = SubmissionGuard.humanNonce(form.id, signals)
+      const replayed =
+        nonce !== null &&
+        (await Response.query({ client: trx }).where('submission_nonce', nonce).first()) !== null
+      if (nonce === null || replayed) {
+        logger.info({ formId: form.id, replayed }, 'envoi écarté par l’anti-robots')
         return receipt
       }
 
@@ -102,7 +106,10 @@ export default class ResponseSubmissionService {
         throw new BusinessException(invalidDataMessage(validation.issues), 422)
       }
 
-      await Response.create({ formId: form.id, data: validation.data }, { client: trx })
+      await Response.create(
+        { formId: form.id, data: validation.data, submissionNonce: nonce },
+        { client: trx }
+      )
 
       return receipt
     })
