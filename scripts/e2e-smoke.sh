@@ -123,6 +123,12 @@ if ! json "$BODY" 'd.data.title === "E2E" && d.data.schema.settings.access.passw
   | grep -q true; then
   echo "FAIL enregistrement : $BODY"; FAILURES=$((FAILURES + 1))
 fi
+expect 200 'description assainie à l’écriture' -X PUT "$API/forms/$FORM_ID" -c "$JAR" -b "$JAR" \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"E2E","description":"<p onclick=\"x()\">ok</p><script>alert(1)</script>","schema":{"fields":[]}}'
+if ! json "$BODY" 'd.data.description === "<p>ok</p>"' | grep -q true; then
+  echo "FAIL assainissement : $BODY"; FAILURES=$((FAILURES + 1))
+fi
 expect 422 'enregistrement invalide refusé' -X PUT "$API/forms/$FORM_ID" -c "$JAR" -b "$JAR" \
   -H 'Content-Type: application/json' -d '{"title":"","description":"","schema":{"fields":[]}}'
 expect 404 'formulaire inconnu' "$API/forms/00000000-0000-4000-8000-000000000000" \

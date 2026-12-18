@@ -77,6 +77,8 @@ export const formSettingsShape = vine.object({
     captcha: vine.boolean({ strict: true }).optional(),
   }),
   submission: vine.object({
+    // Texte brut (zone de texte de l'éditeur), affiché comme du texte : jamais assaini en HTML,
+    // sinon chaque enregistrement automatique échapperait à nouveau `&` (`&amp;amp;`).
     confirmationMessage: vine.string().maxLength(2000).optional(),
     redirectUrl: httpUrl(),
     allowMultiple: vine.boolean({ strict: true }).optional(),

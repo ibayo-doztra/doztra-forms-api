@@ -7,6 +7,7 @@ import FormModel from '#models/form'
 import type User from '#models/user'
 import { FORM_TEMPLATES, type FormTemplate } from '#data/form_templates'
 import FormSchemaService from '#services/form_schema_service'
+import HtmlSanitizer from '#services/html_sanitizer'
 import BrandingService, { type BrandingWithUrls } from '#services/branding_service'
 import type { FormField, FormSchemaDocument } from '#types/form_schema'
 import { defaultSettings } from '#services/form_schema_service'
@@ -109,7 +110,11 @@ export default class FormService {
       const next: FormSchemaDocument = { fields: schema.fields }
       if (branding) next.branding = branding
       if (schema.settings) next.settings = schema.settings
-      locked.merge({ title: input.title, description: input.description, schema: next })
+      locked.merge({
+        title: input.title,
+        description: HtmlSanitizer.clean(input.description),
+        schema: next,
+      })
       await locked.save()
 
       if (password) {
