@@ -4,8 +4,10 @@
  */
 
 export const controllers = {
+  Dashboard: () => import('#controllers/dashboard_controller'),
   EmailVerifications: () => import('#controllers/email_verifications_controller'),
   FormBrandings: () => import('#controllers/form_brandings_controller'),
+  FormResponses: () => import('#controllers/form_responses_controller'),
   Forms: () => import('#controllers/forms_controller'),
   GoogleAuth: () => import('#controllers/google_auth_controller'),
   Health: () => import('#controllers/health_controller'),

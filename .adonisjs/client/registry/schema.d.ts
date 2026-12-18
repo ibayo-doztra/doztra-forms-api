@@ -229,6 +229,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['destroy']>>>
     }
   }
+  'forms.responses.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/forms/:id/responses'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#helpers/pagination').paginationValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/form_responses_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/form_responses_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/form_responses_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'forms.branding.store': {
     methods: ["POST"]
     pattern: '/api/v1/forms/:id/branding/:kind'
@@ -253,6 +266,19 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/form_brandings_controller').default['destroy']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/form_brandings_controller').default['destroy']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/form_brandings_controller').default['destroy']>>>
+    }
+  }
+  'dashboard.stats': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/dashboard/stats'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['stats']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['stats']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/dashboard_controller').default['stats']>>>
     }
   }
 }

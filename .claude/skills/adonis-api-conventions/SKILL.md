@@ -137,6 +137,15 @@ marque envoyée par le client n'est jamais enregistrée. Booléens et nombres en
 (`"true"` et `"5"` refusés, comme Zod).
 Messages de validation en français : fournisseur de messages VineJS dans `start/validator.ts`.
 
+Sérialisation :
+- Liste paginée : `serialize(XTransformer.paginate(result.all(), result.getMeta()))` renvoie
+  `{ data: [...], metadata: { total, perPage, currentPage, lastPage, ... } }` (clé `metadata`,
+  pas `meta`). Exemple : `GET /forms/:id/responses`.
+- Objet simple passé à `serialize` (statistiques, résultat d'un service) : le déclarer en
+  `type`, **pas** en `interface`. Une interface n'entre pas dans la surcharge
+  `Record<string, …>` : le registre Tuyau annoncerait alors un corps sans `{ data }`, alors que
+  le serveur l'enveloppe.
+
 Chaînes vides : le bodyparser JSON les **conserve** (`convertEmptyStringsToNull: false`,
 `config/bodyparser.ts`), comme Zod. Un champ facultatif qui doit valoir `null` quand il est vide
 le fait dans son validateur (`.transform((value) => value || null)`, voir `fullName`).

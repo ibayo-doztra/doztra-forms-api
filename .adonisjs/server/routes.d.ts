@@ -21,8 +21,10 @@ export type ScannedRoutes = {
     'forms.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'forms.update_status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'forms.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.responses.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'forms.branding.store': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
     'forms.branding.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
+    'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   GET: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
@@ -32,6 +34,8 @@ export type ScannedRoutes = {
     'account.profile': { paramsTuple?: []; params?: {} }
     'forms.index': { paramsTuple?: []; params?: {} }
     'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.responses.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
@@ -41,6 +45,8 @@ export type ScannedRoutes = {
     'account.profile': { paramsTuple?: []; params?: {} }
     'forms.index': { paramsTuple?: []; params?: {} }
     'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.responses.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   POST: {
     'auth.signup': { paramsTuple?: []; params?: {} }
