@@ -16,7 +16,8 @@ FAILURES=0
 TMP_BODY=$(mktemp)
 JAR=$(mktemp)
 OLD_JAR=$(mktemp)
-trap 'rm -f "$TMP_BODY" "$JAR" "$OLD_JAR"' EXIT
+LOGO=$(mktemp)
+trap 'rm -f "$TMP_BODY" "$JAR" "$OLD_JAR" "$OLD_JAR.txt" "$LOGO"' EXIT
 
 # json <corps> <expression JS sur d> : lit une valeur sans dépendre de jq
 json() { node -e 'const d = JSON.parse(process.argv[1]); console.log(eval(process.argv[2]))' "$1" "$2"; }
@@ -126,6 +127,20 @@ expect 422 'enregistrement invalide refusé' -X PUT "$API/forms/$FORM_ID" -c "$J
   -H 'Content-Type: application/json' -d '{"title":"","description":"","schema":{"fields":[]}}'
 expect 404 'formulaire inconnu' "$API/forms/00000000-0000-4000-8000-000000000000" \
   -c "$JAR" -b "$JAR"
+# Image PNG de 1 × 1 pixel.
+printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' \
+  | base64 -d > "$LOGO"
+printf 'pas une image' > "$OLD_JAR.txt"
+# Chemins lisibles par curl (Windows : curl natif sous Git Bash).
+native() { if command -v cygpath > /dev/null; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
+expect 200 'envoi du logo' -X POST "$API/forms/$FORM_ID/branding/logo" -c "$JAR" -b "$JAR" \
+  -F "file=@$(native "$LOGO");type=image/png;filename=logo.png"
+LOGO_URL=$(json "$BODY" 'd.data.url')
+expect 200 'logo servi' "$BASE$LOGO_URL"
+expect 422 'faux logo refusé' -X POST "$API/forms/$FORM_ID/branding/logo" -c "$JAR" -b "$JAR" \
+  -F "file=@$(native "$OLD_JAR.txt");type=image/png;filename=logo.png"
+expect 204 'retrait du logo' -X DELETE "$API/forms/$FORM_ID/branding/logo" -c "$JAR" -b "$JAR"
+expect 404 'logo retiré introuvable' "$BASE$LOGO_URL"
 expect 200 'publication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
   -H 'Content-Type: application/json' -d '{"status":"published"}'
 expect 200 'dépublication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \

@@ -8,6 +8,12 @@ export type { Route, Path } from './schema.d.ts'
 const placeholder: any = {}
 
 const routes = {
+  'drive.fs.serve': {
+    methods: ["GET","HEAD"],
+    pattern: '/uploads/*',
+    tokens: [[0,"uploads"],[2,"*"]],
+    types: placeholder as Registry['drive.fs.serve']['types'],
+  },
   'health': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/health',
@@ -103,6 +109,18 @@ const routes = {
     pattern: '/api/v1/forms/:id',
     tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"]],
     types: placeholder as Registry['forms.destroy']['types'],
+  },
+  'forms.branding.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/forms/:id/branding/:kind',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"],[0,"branding"],[1,"kind"]],
+    types: placeholder as Registry['forms.branding.store']['types'],
+  },
+  'forms.branding.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/forms/:id/branding/:kind',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"],[0,"branding"],[1,"kind"]],
+    types: placeholder as Registry['forms.branding.destroy']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 
