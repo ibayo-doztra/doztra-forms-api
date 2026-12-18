@@ -3,7 +3,11 @@ import FormPolicy from '#policies/form_policy'
 import FormService from '#services/form_service'
 import FormTransformer from '#transformers/form_transformer'
 import FormEditorTransformer from '#transformers/form_editor_transformer'
-import { createFromTemplateValidator, updateFormValidator } from '#validators/form'
+import {
+  createFromTemplateValidator,
+  updateFormStatusValidator,
+  updateFormValidator,
+} from '#validators/form'
 
 /**
  * Formulaires du créateur connecté. Double verrou sur chaque formulaire : filtre propriétaire
@@ -49,5 +53,24 @@ export default class FormsController {
 
     const schema = await FormService.editorSchema(saved)
     return serialize(FormEditorTransformer.transform(saved, schema))
+  }
+
+  async updateStatus({ auth, bouncer, params, request, serialize }: HttpContext) {
+    const form = await FormService.findOwned(auth.getUserOrFail(), params.id)
+    await bouncer.with(FormPolicy).authorize('update', form)
+    const { status } = await request.validateUsing(updateFormStatusValidator)
+
+    await FormService.setStatus(form, status)
+
+    return serialize(FormTransformer.transform(form))
+  }
+
+  async destroy({ auth, bouncer, params, response }: HttpContext) {
+    const form = await FormService.findOwned(auth.getUserOrFail(), params.id)
+    await bouncer.with(FormPolicy).authorize('delete', form)
+
+    await FormService.delete(form)
+
+    return response.noContent()
   }
 }

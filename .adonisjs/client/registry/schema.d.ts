@@ -190,6 +190,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'forms.update_status': {
+    methods: ["PATCH"]
+    pattern: '/api/v1/forms/:id/status'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/form').updateFormStatusValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/form').updateFormStatusValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['updateStatus']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['updateStatus']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['updateStatus']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'forms.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/forms/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['destroy']>>>
+    }
+  }
 }
 
 export namespace Route {
