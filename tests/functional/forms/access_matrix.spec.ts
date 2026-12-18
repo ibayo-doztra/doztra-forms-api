@@ -1,7 +1,4 @@
 import { test } from '@japa/runner'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import app from '@adonisjs/core/services/app'
 import router from '@adonisjs/core/services/router'
 import testUtils from '@adonisjs/core/services/test_utils'
 import db from '@adonisjs/lucid/services/db'
@@ -14,7 +11,8 @@ import { FormFactory } from '#database/factories/form_factory'
  * - sans session : 401 ;
  * - formulaire d'un autre, identifiant inconnu ou mal formé : 404, sans effet ;
  * - écriture depuis une autre origine : 403, sans effet.
- * Le cas nominal et le 422 sont dans le fichier de test de chaque route (vérifié plus bas).
+ * Le cas nominal et le 422 sont dans le fichier de test de chaque route (garde commune :
+ * tests/functional/route_names.spec.ts).
  */
 const SCOPES = ['forms.', 'dashboard.']
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
@@ -85,20 +83,6 @@ test.group('routes du créateur : matrice d’accès', (group) => {
     }
     assert.isAtLeast(ownedRoutes().length, 7)
   })
-
-  test('chaque route a son fichier de test (cas nominal, 422) : {name}')
-    .with(() => [...new Set(creatorRoutes().map(({ name }) => name))].map((name) => ({ name })))
-    .run(({ assert }, { name }) => {
-      const dir = app.makePath('tests/functional')
-      const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((file) =>
-        file.endsWith('.spec.ts')
-      )
-      const declared = files.some((file) =>
-        readFileSync(join(dir, file), 'utf8').includes(`test.group('${name}'`)
-      )
-
-      assert.isTrue(declared, `aucun test.group('${name}') dans tests/functional`)
-    })
 
   test('sans session : 401 — {$self}')
     .with(() => creatorRoutes().map(title))

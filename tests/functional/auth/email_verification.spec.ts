@@ -16,7 +16,7 @@ async function unverifiedUserWithToken() {
   return { user, token }
 }
 
-test.group('auth.verifyEmail', (group) => {
+test.group('auth.verify_email', (group) => {
   group.each.setup(() => testUtils.db().truncate())
 
   test('confirme l’adresse et consomme le jeton', async ({ client, assert }) => {
@@ -80,7 +80,7 @@ test.group('auth.verifyEmail', (group) => {
   })
 })
 
-test.group('auth.resendVerification', (group) => {
+test.group('auth.resend_verification', (group) => {
   group.each.setup(() => testUtils.db().truncate())
 
   test('renvoie un nouveau lien et invalide l’ancien', async ({ client, assert }) => {

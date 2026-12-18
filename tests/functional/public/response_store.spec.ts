@@ -188,6 +188,85 @@ test.group('public.forms.responses.store', (group) => {
     assert.equal(await countFor(form.id), 0)
   })
 
+  test('champ requis manquant : refusé', async ({ client, assert }) => {
+    const form = await publishedForm()
+
+    const response = await client
+      .post(url(form.id))
+      .json({ ...asHuman(form.id), data: { vient: 'Non' } })
+
+    response.assertStatus(422)
+    assert.equal(messageOf(response), 'Données invalides : Nom (Requis).')
+    assert.equal(await countFor(form.id), 0)
+  })
+
+  test('champ masqué : jamais exigé, sa valeur n’est pas enregistrée', async ({
+    client,
+    assert,
+  }) => {
+    const form = await publishedForm()
+
+    // « Accompagnants » est requis mais visible seulement si « Venez-vous ? » vaut « Oui ».
+    const hidden = await client
+      .post(url(form.id))
+      .json({ ...asHuman(form.id), data: { nom: 'Ada', vient: 'Non', avec: 'trois' } })
+    const shown = await client
+      .post(url(form.id))
+      .json({ ...asHuman(form.id), data: { nom: 'Ada', vient: 'Oui' } })
+
+    hidden.assertStatus(201)
+    shown.assertStatus(422)
+    assert.equal(messageOf(shown), 'Données invalides : Accompagnants (Requis).')
+    const [saved] = await Response.query().where('form_id', form.id)
+    assert.deepEqual(saved.data, { nom: 'Ada', vient: 'Non' })
+  })
+
+  test('email invalide : refusé', async ({ client, assert }) => {
+    const form = await publishedForm()
+
+    const response = await client
+      .post(url(form.id))
+      .json({ ...asHuman(form.id), data: { ...VALID, mail: 'ada@' } })
+
+    response.assertStatus(422)
+    assert.equal(messageOf(response), 'Données invalides : Email (Email invalide).')
+    assert.equal(await countFor(form.id), 0)
+  })
+
+  test('choix hors de la liste : refusé', async ({ client, assert }) => {
+    const form = await publishedForm()
+
+    const response = await client
+      .post(url(form.id))
+      .json({ ...asHuman(form.id), data: { nom: 'Ada', vient: 'Peut-être' } })
+
+    response.assertStatus(422)
+    assert.equal(messageOf(response), 'Données invalides : Venez-vous ? (Choix invalide).')
+  })
+
+  test('plafond : la dernière place est accordée, la suivante refusée', async ({
+    client,
+    assert,
+  }) => {
+    const form = await publishedForm({ settings: settings({ maxResponses: 2 }) })
+    await Response.create({ formId: form.id, data: {} })
+
+    const last = await client.post(url(form.id)).json({ ...asHuman(form.id), data: VALID })
+    const next = await client.post(url(form.id)).json({ ...asHuman(form.id), data: VALID })
+
+    last.assertStatus(201)
+    next.assertStatus(403)
+    assert.equal(await countFor(form.id), 2)
+  })
+
+  test('date de fermeture illisible : le formulaire reste ouvert', async ({ client }) => {
+    const form = await publishedForm({ settings: settings({ closeAt: 'bientôt' }) })
+
+    const response = await client.post(url(form.id)).json({ ...asHuman(form.id), data: VALID })
+
+    response.assertStatus(201)
+  })
+
   test('contrôles dans l’ordre du PRD : {$self}')
     .with([
       'fermé avant mot de passe',
