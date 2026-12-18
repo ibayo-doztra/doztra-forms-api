@@ -109,7 +109,7 @@ export default class FormService {
       const { branding } = await FormSchemaService.safeParse(locked.schema)
       const next: FormSchemaDocument = { fields: schema.fields }
       if (branding) next.branding = branding
-      if (schema.settings) next.settings = cleanSettings(schema.settings)
+      if (schema.settings) next.settings = schema.settings
       locked.merge({
         title: input.title,
         description: HtmlSanitizer.clean(input.description),
@@ -191,17 +191,4 @@ function cloneTemplateFields(template: FormTemplate): FormField[] {
 
 function newFieldId(): string {
   return `f_${Date.now().toString(36)}_${randomBytes(4).toString('hex')}`
-}
-
-/**
- * Message de confirmation assaini comme la description (PRD D18).
- */
-function cleanSettings(settings: NonNullable<FormSchemaDocument['settings']>) {
-  return {
-    ...settings,
-    submission: {
-      ...settings.submission,
-      confirmationMessage: HtmlSanitizer.clean(settings.submission.confirmationMessage),
-    },
-  }
 }

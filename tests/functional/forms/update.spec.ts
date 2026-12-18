@@ -120,7 +120,7 @@ test.group('forms.update', (group) => {
     assert.equal(form.schema.fields[0].label, '')
   })
 
-  test('assainit la description et le message de confirmation avant de les enregistrer', async ({
+  test('assainit la description ; le message de confirmation reste du texte brut', async ({
     client,
     assert,
   }) => {
@@ -140,7 +140,7 @@ test.group('forms.update', (group) => {
               ...base,
               submission: {
                 ...base.submission,
-                confirmationMessage: '<p>Merci</p><img src=x onerror="alert(3)">',
+                confirmationMessage: 'Merci, A & B < C',
               },
             },
           },
@@ -154,11 +154,31 @@ test.group('forms.update', (group) => {
       form.description,
       '<p>Bienvenue <a target="_blank" rel="noopener noreferrer nofollow">ici</a></p>'
     )
-    assert.equal(form.schema.settings?.submission.confirmationMessage, '<p>Merci</p>')
+    assert.equal(form.schema.settings?.submission.confirmationMessage, 'Merci, A & B < C')
     assert.equal(
       editorData(response).schema.settings.submission.confirmationMessage,
-      '<p>Merci</p>'
+      'Merci, A & B < C'
     )
+  })
+
+  test('enregistrements successifs : la description ne s’échappe pas en cascade', async ({
+    client,
+    assert,
+  }) => {
+    const user = await UserFactory.create()
+    const form = await FormFactory.merge({ ownerId: user.id }).create()
+    let description = '<p>R&amp;D &lt;2027&gt; « été »</p>'
+
+    for (let save = 0; save < 3; save++) {
+      const response = await client
+        .put(`/api/v1/forms/${form.id}`)
+        .json(payload({ description }))
+        .loginAs(user)
+      response.assertStatus(200)
+      description = (response.body() as { data: { description: string } }).data.description
+    }
+
+    assert.equal(description, '<p>R&amp;D &lt;2027&gt; « été »</p>')
   })
 
   test('refuse une URL de redirection ou de webhook qui n’est pas http(s) (422): {$self}')

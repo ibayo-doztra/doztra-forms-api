@@ -73,6 +73,15 @@ test.group('HtmlSanitizer', () => {
     )
   })
 
+  test('idempotent : un second passage ne change rien (pas d’échappement en cascade)', ({
+    assert,
+  }) => {
+    for (const html of ['<p>R&amp;D &lt;x&gt;</p>', 'A & B < C', '<p>« été » &nbsp;fin</p>']) {
+      const once = clean(html)
+      assert.equal(clean(once), once)
+    }
+  })
+
   test('texte simple et chaîne vide', ({ assert }) => {
     assert.equal(clean(''), '')
     assert.equal(clean('Merci pour votre réponse !'), 'Merci pour votre réponse !')

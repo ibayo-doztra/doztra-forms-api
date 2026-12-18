@@ -52,10 +52,13 @@ backoffice), noms de fichiers, `redirectUrl`, `webhookUrl`.
   commit. Au rendu serveur, le frontend retire toutes les balises (comportement existant).
   En place (E3-09) : listes dans `app/data/rich_text_policy.ts` (fichier autonome, importé par
   le frontend pour son test de parité) ; `HtmlSanitizer.clean()` appliqué par
-  `FormService.save` à la description et à `settings.submission.confirmationMessage`. Les
+  `FormService.save` à la **description seulement** (seul champ saisi en HTML riche). Les
   liens reçoivent `target="_blank" rel="noopener noreferrer nofollow"` ; un `href` d'un autre
-  schéma est retiré (le texte du lien reste). Le message de confirmation est donc du HTML
-  assaini : l'afficher avec `sanitizeHtml`, comme la description.
+  schéma est retiré (le texte du lien reste). Assainissement idempotent (testé) : un
+  enregistrement automatique répété ne ré-échappe pas `&amp;`.
+  `settings.submission.confirmationMessage` est du **texte brut** (zone de texte, ≤ 2 000) :
+  jamais assaini en HTML (sinon `&` → `&amp;` → `&amp;amp;` à chaque autosave), toujours rendu
+  comme du texte.
 - Les réponses sont toujours rendues comme du **texte**, jamais comme du HTML.
 - URL saisies (`redirectUrl`, `webhookUrl`, liens) : `vine.string().url({ protocols: ['https', 'http'] })`.
   Refuser `javascript:`, `data:`, `vbscript:`. `redirectUrl` est une redirection ouverte assumée
