@@ -132,7 +132,7 @@ export class RateLimitSchema extends BaseModel {
 }
 
 export class ResponseSchema extends BaseModel {
-  static $columns = ['data', 'formId', 'id', 'submittedAt'] as const
+  static $columns = ['data', 'formId', 'id', 'submissionNonce', 'submittedAt'] as const
   $columns = ResponseSchema.$columns
   @column()
   declare data: ResponseData
@@ -140,6 +140,8 @@ export class ResponseSchema extends BaseModel {
   declare formId: string
   @column({ isPrimary: true })
   declare id: string
+  @column()
+  declare submissionNonce: string | null
   @column.dateTime()
   declare submittedAt: DateTime
 }

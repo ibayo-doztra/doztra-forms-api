@@ -1,4 +1,5 @@
 import db from '@adonisjs/lucid/services/db'
+import logger from '@adonisjs/core/services/logger'
 import FormModel from '#models/form'
 import FormSecret from '#models/form_secret'
 import Response from '#models/response'
@@ -6,6 +7,7 @@ import BusinessException from '#exceptions/business_exception'
 import { ERROR_MESSAGES } from '#exceptions/messages'
 import FormSchemaService from '#services/form_schema_service'
 import FormPasswordGuard from '#services/form_password_guard'
+import SubmissionGuard from '#services/submission_guard'
 import { invalidDataMessage, validateResponseData } from '#services/response_data_validator'
 import { DEFAULT_CONFIRMATION_MESSAGE } from '#services/form_schema_service'
 
@@ -17,6 +19,8 @@ export const MAX_RESPONSE_BYTES = 100 * 1024
 export interface ResponseSubmission {
   data: Record<string, unknown>
   password?: string
+  website?: unknown
+  submissionToken?: unknown
 }
 
 /**
@@ -29,7 +33,8 @@ export type SubmissionReceipt = {
 
 /**
  * Envoi d'une réponse par un visiteur (PRD F-P2, règle 5). Contrôles dans l'ordre :
- * publié → non fermé → mot de passe → plafond → validation des champs ; puis insertion. Le tout
+ * publié → anti-robots (fausse réussite) → non fermé → mot de passe → plafond → validation
+ * des champs ; puis insertion. Le tout
  * dans une transaction, formulaire verrouillé : deux envois simultanés ne peuvent pas dépasser
  * le plafond.
  */
@@ -51,6 +56,25 @@ export default class ResponseSubmissionService {
         .firstOrFail()
       const schema = await FormSchemaService.safeParse(form.schema)
       const settings = schema.settings
+      const receipt: SubmissionReceipt = {
+        confirmationMessage:
+          settings?.submission.confirmationMessage || DEFAULT_CONFIRMATION_MESSAGE,
+        redirectUrl: settings?.submission.redirectUrl || null,
+      }
+
+      // Robot probable (PRD D19) : même réussite qu'un humain, sans aucune insertion.
+      const signals = {
+        honeypot: input.website,
+        token: typeof input.submissionToken === 'string' ? input.submissionToken : undefined,
+      }
+      const nonce = SubmissionGuard.humanNonce(form.id, signals)
+      const replayed =
+        nonce !== null &&
+        (await Response.query({ client: trx }).where('submission_nonce', nonce).first()) !== null
+      if (nonce === null || replayed) {
+        logger.info({ formId: form.id, replayed }, 'envoi écarté par l’anti-robots')
+        return receipt
+      }
 
       if (isClosed(settings?.access.closeAt)) {
         throw new BusinessException(ERROR_MESSAGES.formClosed, 403)
@@ -82,13 +106,12 @@ export default class ResponseSubmissionService {
         throw new BusinessException(invalidDataMessage(validation.issues), 422)
       }
 
-      await Response.create({ formId: form.id, data: validation.data }, { client: trx })
+      await Response.create(
+        { formId: form.id, data: validation.data, submissionNonce: nonce },
+        { client: trx }
+      )
 
-      return {
-        confirmationMessage:
-          settings?.submission.confirmationMessage || DEFAULT_CONFIRMATION_MESSAGE,
-        redirectUrl: settings?.submission.redirectUrl || null,
-      }
+      return receipt
     })
   }
 }

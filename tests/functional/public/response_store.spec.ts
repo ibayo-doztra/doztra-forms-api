@@ -3,6 +3,7 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import Response from '#models/response'
 import { FormFactory } from '#database/factories/form_factory'
 import type { FormSchemaDocument, FormSettings } from '#types/form_schema'
+import { asHuman } from '#tests/helpers/public_form'
 
 const FIELDS: FormSchemaDocument['fields'] = [
   { id: 'nom', type: 'short_text', label: 'Nom', required: true },
@@ -72,9 +73,10 @@ test.group('public.forms.responses.store', (group) => {
   }) => {
     const form = await publishedForm()
 
-    const response = await client
-      .post(url(form.id))
-      .json({ data: { ...VALID, mail: 'ada@example.com', inconnu: 'x', avec: 'deux' } })
+    const response = await client.post(url(form.id)).json({
+      ...asHuman(form.id),
+      data: { ...VALID, mail: 'ada@example.com', inconnu: 'x', avec: 'deux' },
+    })
 
     response.assertStatus(201)
     response.assertBody({
@@ -91,7 +93,7 @@ test.group('public.forms.responses.store', (group) => {
       .merge({ schema: { fields: FIELDS } })
       .create()
 
-    const response = await client.post(url(form.id)).json({ data: VALID })
+    const response = await client.post(url(form.id)).json({ ...asHuman(form.id), data: VALID })
 
     response.assertStatus(201)
     response.assertBody({
@@ -109,7 +111,7 @@ test.group('public.forms.responses.store', (group) => {
         'mal formé': 'pas-un-uuid',
       }[kind]!
 
-      const response = await client.post(url(id)).json({ data: VALID })
+      const response = await client.post(url(id)).json({ ...asHuman(id), data: VALID })
 
       response.assertStatus(404)
       assert.equal(messageOf(response), 'Ressource introuvable.')
@@ -121,7 +123,7 @@ test.group('public.forms.responses.store', (group) => {
       settings: settings({ closeAt: new Date(Date.now() - 60_000).toISOString() }),
     })
 
-    const response = await client.post(url(form.id)).json({ data: VALID })
+    const response = await client.post(url(form.id)).json({ ...asHuman(form.id), data: VALID })
 
     response.assertStatus(403)
     assert.equal(messageOf(response), 'Ce formulaire est fermé aux nouvelles réponses.')
@@ -133,7 +135,7 @@ test.group('public.forms.responses.store', (group) => {
       settings: settings({ closeAt: new Date(Date.now() + 3_600_000).toISOString() }),
     })
 
-    const response = await client.post(url(form.id)).json({ data: VALID })
+    const response = await client.post(url(form.id)).json({ ...asHuman(form.id), data: VALID })
 
     response.assertStatus(201)
   })
@@ -143,11 +145,15 @@ test.group('public.forms.responses.store', (group) => {
 
     // Les espaces autour sont retirés par le bodyparser, ici comme à l'enregistrement du secret.
     for (const password of [undefined, '', 'Ouvre-toi', 'ouvre-toi2']) {
-      const response = await client.post(url(form.id)).json({ data: VALID, password })
+      const response = await client
+        .post(url(form.id))
+        .json({ ...asHuman(form.id), data: VALID, password })
       response.assertStatus(403)
       assert.equal(messageOf(response), 'Mot de passe incorrect.')
     }
-    const ok = await client.post(url(form.id)).json({ data: VALID, password: 'ouvre-toi' })
+    const ok = await client
+      .post(url(form.id))
+      .json({ ...asHuman(form.id), data: VALID, password: 'ouvre-toi' })
 
     ok.assertStatus(201)
     assert.equal(await countFor(form.id), 1)
@@ -160,7 +166,7 @@ test.group('public.forms.responses.store', (group) => {
       { formId: form.id, data: {} },
     ])
 
-    const response = await client.post(url(form.id)).json({ data: VALID })
+    const response = await client.post(url(form.id)).json({ ...asHuman(form.id), data: VALID })
 
     response.assertStatus(403)
     assert.equal(messageOf(response), 'Le nombre maximum de réponses a été atteint.')
@@ -172,7 +178,7 @@ test.group('public.forms.responses.store', (group) => {
 
     const response = await client
       .post(url(form.id))
-      .json({ data: { nom: '', mail: 'pas-un-email', vient: 'Oui' } })
+      .json({ ...asHuman(form.id), data: { nom: '', mail: 'pas-un-email', vient: 'Oui' } })
 
     response.assertStatus(422)
     assert.equal(
@@ -208,7 +214,9 @@ test.group('public.forms.responses.store', (group) => {
       const form = await publishedForm(options)
       await Response.create({ formId: form.id, data: {} })
 
-      const response = await client.post(url(form.id)).json({ data: { nom: '' }, password: 'faux' })
+      const response = await client
+        .post(url(form.id))
+        .json({ ...asHuman(form.id), data: { nom: '' }, password: 'faux' })
 
       response.assertBodyContains({ errors: [{ message: expected }] })
     })
@@ -217,7 +225,9 @@ test.group('public.forms.responses.store', (group) => {
     const form = await publishedForm({ settings: settings({ maxResponses: 3 }) })
 
     const responses = await Promise.all(
-      Array.from({ length: 10 }, () => client.post(url(form.id)).json({ data: VALID }))
+      Array.from({ length: 10 }, () =>
+        client.post(url(form.id)).json({ ...asHuman(form.id), data: VALID })
+      )
     )
 
     const statuses = responses.map((response) => response.status()).sort()
@@ -239,7 +249,7 @@ test.group('public.forms.responses.store', (group) => {
 
     const response = await client
       .post(url(form.id))
-      .json({ data: { ...VALID, inconnu: 'x'.repeat(110 * 1024) } })
+      .json({ ...asHuman(form.id), data: { ...VALID, inconnu: 'x'.repeat(110 * 1024) } })
 
     response.assertStatus(413)
     assert.equal(messageOf(response), 'La réponse est trop volumineuse.')
@@ -251,7 +261,7 @@ test.group('public.forms.responses.store', (group) => {
     const response = await client
       .post(url(form.id))
       .header('Origin', 'https://attaquant.example')
-      .json({ data: VALID })
+      .json({ ...asHuman(form.id), data: VALID })
 
     response.assertStatus(403)
     assert.equal(await countFor(form.id), 0)

@@ -7,4 +7,8 @@ import vine from '@vinejs/vine'
 export const submitResponseValidator = vine.create({
   data: vine.record(vine.any()),
   password: vine.string().maxLength(200).optional(),
+  // Anti-robots (E4-05) : jamais refusés par la validation, pour ne rien révéler à un robot ;
+  // évalués par SubmissionGuard.
+  website: vine.any().optional(),
+  submissionToken: vine.any().optional(),
 })

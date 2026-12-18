@@ -129,6 +129,26 @@ supprime tout ce qui permet de **découvrir** des données.
 - **Détection** : journaliser les 429 et les 404 répétés par IP (pino) ; `fail2ban` sur les
   journaux Nginx pour bannir les IP abusives (skill `hostinger-vps-deployment`).
 
+### Anti-robots de l'envoi d'une réponse (D19, E4-05)
+
+- `GET /public/forms/:id` renvoie `submissionToken` : l'heure d'ouverture, chiffrée par
+  `encryption` avec une purpose `form_submission:{formId}`. Un jeton ne vaut donc que pour son
+  formulaire.
+- Le `POST` renvoie `submissionToken` et un champ leurre `website`, invisible et toujours vide.
+  Les deux sont validés en `vine.any()` : la validation ne les refuse jamais, pour ne rien
+  révéler.
+- `SubmissionGuard.looksHuman` : leurre vide, jeton lisible et du bon formulaire, émis il y a
+  au moins 3 s. Sinon, **fausse réussite** : même 201 et même corps, sans insertion ni aucun
+  autre contrôle, et une ligne de journal. Seul un formulaire non publié répond encore 404.
+- Le jeton **n'expire pas** : un humain qui laisse la page ouverte ne doit pas perdre sa
+  réponse.
+- Le jeton est en revanche **à usage unique** : son aléa (`nonce`) est enregistré avec la
+  réponse (`responses.submission_nonce`, unique), et un jeton déjà consommé donne une fausse
+  réussite. Un envoi refusé (422, mot de passe faux) ne le consomme pas. Un robot doit donc
+  relire le formulaire avant chaque envoi, et tombe sous la limite de lecture (60/min).
+- Tests : `tests/functional/public/anti_bots.spec.ts` ; aide `asHuman(formId)` dans
+  `tests/helpers/public_form.ts` pour tout test qui envoie une réponse.
+
 ### Adresse du visiteur derrière le site
 
 Les limites par IP utilisent `request.ip()`. L'en-tête `X-Forwarded-For` n'est cru que depuis

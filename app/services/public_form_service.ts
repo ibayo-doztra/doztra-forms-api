@@ -2,6 +2,7 @@ import FormModel from '#models/form'
 import type Form from '#models/form'
 import FormSchemaService from '#services/form_schema_service'
 import BrandingService from '#services/branding_service'
+import SubmissionGuard from '#services/submission_guard'
 import type { FormField } from '#types/form_schema'
 
 /**
@@ -15,6 +16,7 @@ export type PublicFormDetails = {
   }
   passwordRequired: boolean
   closeAt: string | null
+  submissionToken: string
 }
 
 export default class PublicFormService {
@@ -39,6 +41,7 @@ export default class PublicFormService {
         schema: { fields, branding: { logoUrl, backgroundUrl } },
         passwordRequired: Boolean(form.secret?.accessPassword),
         closeAt: schema.settings?.access.closeAt ?? null,
+        submissionToken: SubmissionGuard.issueToken(form.id),
       },
     }
   }
