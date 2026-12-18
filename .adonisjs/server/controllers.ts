@@ -5,6 +5,7 @@
 
 export const controllers = {
   EmailVerifications: () => import('#controllers/email_verifications_controller'),
+  GoogleAuth: () => import('#controllers/google_auth_controller'),
   Health: () => import('#controllers/health_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   Profile: () => import('#controllers/profile_controller'),

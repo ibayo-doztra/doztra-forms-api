@@ -58,4 +58,11 @@ export default await Env.create(new URL('../', import.meta.url), {
   SMTP_SECURE: Env.schema.boolean.optional(),
   SMTP_USERNAME: Env.schema.string.optional(),
   SMTP_PASSWORD: Env.schema.secret.optional(),
+
+  /**
+   * Connexion Google (E2-04). Facultatives hors production (le bouton Google renvoie alors sur
+   * /auth?error=google_unavailable) ; exigées en production par config/ally.ts.
+   */
+  GOOGLE_CLIENT_ID: Env.schema.string.optional(),
+  GOOGLE_CLIENT_SECRET: Env.schema.secret.optional(),
 })

@@ -100,6 +100,16 @@ expect 200 'profil avec le cookie de session' "$API/account/profile" -c "$JAR" -
 expect 204 'déconnexion' -X POST "$API/account/logout" -c "$JAR" -b "$JAR"
 expect 401 'ancien cookie refusé après déconnexion' "$API/account/profile" -b "$OLD_JAR"
 
+# Google : redirection avec état vers Google (le retour, lui, exige un vrai compte Google).
+GOOGLE_HEADERS=$(curl -sS -o /dev/null -D - "$API/auth/google/redirect")
+if echo "$GOOGLE_HEADERS" | grep -qi '^location: https://accounts.google.com/.*state=' \
+  && echo "$GOOGLE_HEADERS" | grep -qi '^set-cookie: google_oauth_state='; then
+  echo "ok   redirection Google avec état"
+else
+  echo "FAIL redirection Google sans état"; FAILURES=$((FAILURES + 1))
+fi
+expect 302 'retour Google sans état refusé' "$API/auth/google/callback?code=x&state=y"
+
 if curl -sS -o /dev/null -D - -X OPTIONS "$API/auth/login" -H 'Origin: https://attaquant.example' \
   -H 'Access-Control-Request-Method: POST' | grep -qi '^access-control-allow-origin'; then
   echo "FAIL CORS : une origine tierce est autorisée"; FAILURES=$((FAILURES + 1))

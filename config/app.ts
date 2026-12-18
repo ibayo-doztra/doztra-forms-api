@@ -70,11 +70,10 @@ export const http = defineConfig({
    */
   redirect: {
     /**
-     * When enabled, all redirects automatically carry over the current
-     * request's query string parameters to the redirect destination.
-     * Use withQs(false) to opt out for a specific redirect.
+     * Désactivé : une redirection ne recopie jamais la query string de la requête (le retour
+     * Google y porte le code d'autorisation, qui ne doit pas finir dans l'URL du site).
      */
-    forwardQueryString: true,
+    forwardQueryString: false,
   },
 
   /**

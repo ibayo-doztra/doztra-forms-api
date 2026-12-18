@@ -146,6 +146,10 @@ jobs:
       SMTP_USERNAME: e2e
       SMTP_PASSWORD: e2e
       MAILPIT_URL: http://127.0.0.1:8025
+      # Identifiants Google factices, exigés en production (config/ally.ts) ; Google n'est
+      # jamais appelé par le parcours e2e.
+      GOOGLE_CLIENT_ID: e2e-google-client-id
+      GOOGLE_CLIENT_SECRET: e2e-google-client-secret
     # NODE_ENV=production seulement à l'exécution : au niveau du job, `npm ci` ignorerait les
     # devDependencies nécessaires à `node ace build`.
     steps:

@@ -5,15 +5,13 @@ import UserTransformer from '#transformers/user_transformer'
 
 export default class SessionsController {
   /**
-   * Ouvre la session : l'identifiant de session est régénéré par login(), puis marqué au nom de
-   * l'utilisateur pour pouvoir détruire toutes ses sessions (suppression du compte).
+   * Connexion par email et mot de passe : session par cookie, jamais de jeton.
    */
   async store({ request, auth, session, serialize }: HttpContext) {
     const { email, password } = await request.validateUsing(loginValidator)
 
     const user = await AuthenticationService.attempt(email, password)
-    await auth.use('web').login(user)
-    await session.tag(user.id)
+    await AuthenticationService.openSession({ auth, session }, user)
 
     return serialize(UserTransformer.transform(user).useVariant('toAccount'))
   }
