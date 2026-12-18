@@ -10,7 +10,13 @@
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
-import { loginThrottle, resendVerificationThrottle, signupThrottle } from '#start/limiter'
+import {
+  loginThrottle,
+  publicReadThrottle,
+  resendVerificationThrottle,
+  responseSubmitThrottle,
+  signupThrottle,
+} from '#start/limiter'
 
 router.get('/', () => {
   return { hello: 'world' }
@@ -66,6 +72,21 @@ router
       .where('id', router.matchers.uuid())
       .where('kind', /^(logo|background)$/)
       .use(middleware.auth())
+
+    router
+      .group(() => {
+        router
+          .get('forms/:id', [controllers.PublicForms, 'show'])
+          .as('forms.show')
+          .use(publicReadThrottle)
+        router
+          .post('forms/:id/responses', [controllers.PublicResponses, 'store'])
+          .as('forms.responses.store')
+          .use(responseSubmitThrottle)
+      })
+      .prefix('public')
+      .as('public')
+      .where('id', router.matchers.uuid())
 
     router
       .get('dashboard/stats', [controllers.Dashboard, 'stats'])

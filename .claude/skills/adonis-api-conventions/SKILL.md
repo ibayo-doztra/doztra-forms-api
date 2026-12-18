@@ -140,9 +140,11 @@ Messages de validation en français : fournisseur de messages VineJS dans `start
 Matrice d'accès (E3-08) : `tests/functional/forms/access_matrix.spec.ts` lit le routeur et
 teste **chaque** route `forms.*` et `dashboard.*` : 401 sans session ; 404 sans effet pour le
 formulaire d'un autre, un id inconnu ou mal formé ; 403 sans effet pour une écriture d'une autre
-origine. Elle exige aussi un `test.group('<nom de route>')` (cas nominal, 422) dans
-`tests/functional`. Une nouvelle route de ces groupes est donc couverte d'office, ou fait
-échouer la suite tant que son fichier de test manque. Étendre `SCOPES` pour un nouveau groupe
+origine. Une nouvelle route de ces groupes est couverte d'office.
+
+Couverture (E4-04) : `tests/functional/route_names.spec.ts` exige, pour **chaque** route de
+l'API, un `test.group('<nom exact de la route>')` dans `tests/functional`, qui contient le cas
+nominal et les erreurs propres à la route. La suite échoue tant qu'il manque. Étendre `SCOPES` pour un nouveau groupe
 (backoffice : matrice à part, avec les permissions).
 
 Sérialisation :
@@ -150,13 +152,30 @@ Sérialisation :
   `{ data: [...], metadata: { total, perPage, currentPage, lastPage, ... } }` (clé `metadata`,
   pas `meta`). Exemple : `GET /forms/:id/responses`.
 - Objet simple passé à `serialize` (statistiques, résultat d'un service) : le déclarer en
-  `type`, **pas** en `interface`. Une interface n'entre pas dans la surcharge
+  `type`, **pas** en `interface`, et sans type `interface` imbriqué (`FormField`…) ; sinon,
+  passer par un transformer qui reçoit ces données dans son constructeur
+  (`PublicFormTransformer`, `FormEditorTransformer`). Une interface n'entre pas dans la surcharge
   `Record<string, …>` : le registre Tuyau annoncerait alors un corps sans `{ data }`, alors que
   le serveur l'enveloppe.
 
 Chaînes vides : le bodyparser JSON les **conserve** (`convertEmptyStringsToNull: false`,
 `config/bodyparser.ts`), comme Zod. Un champ facultatif qui doit valoir `null` quand il est vide
 le fait dans son validateur (`.transform((value) => value || null)`, voir `fullName`).
+
+Espaces : le bodyparser JSON retire les espaces autour de **toutes** les chaînes
+(`trimWhitespaces`, défaut d'AdonisJS). Valable aussi pour le mot de passe d'un formulaire, à
+l'enregistrement comme à la saisie du visiteur.
+
+Envoi d'une réponse (E4-02) : `ResponseSubmissionService.submit`. Une transaction, avec le
+formulaire publié verrouillé (`forUpdate`), contrôle dans l'ordre :
+1. date de fermeture (403) ;
+2. mot de passe, en temps constant (403) ;
+3. plafond de réponses (403) ;
+4. données (422, « Données invalides : Nom (Requis), … ») ;
+puis l'insertion. La validation des données vit dans `response_data_validator.ts` : un port de
+`isFieldVisible`/`buildZodSchema`, avec le même double passage sur les champs masqués. Un choix
+doit en plus être une des options, sauf si « Autre » est actif. Réponse : 201
+`{ confirmationMessage, redirectUrl }`, seuls réglages révélés au visiteur.
 
 Enregistrement d'un formulaire (`FormService.save`, E3-04) : une transaction, formulaire verrouillé
 (`forUpdate`), mot de passe écrit dans `form_secrets` ou supprimé s'il est vide, **marque reprise

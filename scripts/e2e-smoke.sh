@@ -156,14 +156,32 @@ expect 200 'statistiques du tableau de bord' "$API/dashboard/stats" -c "$JAR" -b
   || { echo "FAIL statistiques : $BODY"; exit 1; }
 expect 200 'publication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
   -H 'Content-Type: application/json' -d '{"status":"published"}'
+expect 200 'formulaire public (sans session)' "$API/public/forms/$FORM_ID"
+if ! json "$BODY" 'Object.keys(d.data).sort().join() === "closeAt,description,id,passwordRequired,schema,submissionToken,title" && Object.keys(d.data.schema).sort().join() === "branding,fields"' | grep -q true; then
+  echo "FAIL formulaire public : $BODY"; FAILURES=$((FAILURES + 1))
+fi
+SUBMISSION_TOKEN=$(json "$BODY" 'd.data.submissionToken')
+# Anti-robots (E4-05) : envoi accepté seulement après le délai minimal, champ leurre vide.
+sleep 3
+expect 201 'réponse d’un visiteur (sans session)' -X POST "$API/public/forms/$FORM_ID/responses" \
+  -H 'Content-Type: application/json' \
+  -d '{"data":{},"website":"","submissionToken":"'"$SUBMISSION_TOKEN"'"}'
+expect 201 'robot : fausse réussite (comptée plus bas : non enregistrée)' -X POST \
+  "$API/public/forms/$FORM_ID/responses" -H 'Content-Type: application/json' \
+  -d '{"data":{},"website":"https://spam.example","submissionToken":"'"$SUBMISSION_TOKEN"'"}'
+expect 422 'réponse mal formée refusée' -X POST "$API/public/forms/$FORM_ID/responses" \
+  -H 'Content-Type: application/json' -d '{"data":"x"}'
 expect 200 'dépublication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
   -H 'Content-Type: application/json' -d '{"status":"draft"}'
+expect 404 'formulaire dépublié invisible du public' "$API/public/forms/$FORM_ID"
+expect 404 'réponse refusée sur un formulaire dépublié' -X POST "$API/public/forms/$FORM_ID/responses" \
+  -H 'Content-Type: application/json' -d '{"data":{}}'
 expect 201 'création d’un formulaire à supprimer' -X POST "$API/forms" -c "$JAR" -b "$JAR"
 DOOMED_ID=$(json "$BODY" 'd.data.id')
 expect 204 'suppression' -X DELETE "$API/forms/$DOOMED_ID" -c "$JAR" -b "$JAR"
 expect 404 'formulaire supprimé introuvable' "$API/forms/$DOOMED_ID" -c "$JAR" -b "$JAR"
 expect 200 'liste des formulaires (2)' "$API/forms" -c "$JAR" -b "$JAR"
-if ! json "$BODY" 'd.data.length === 2 && d.data.every((f) => f.responseCount === 0)' \
+if ! json "$BODY" 'd.data.length === 2 && d.data.find((f) => f.id === "'"$FORM_ID"'").responseCount === 1' \
   | grep -q true; then
   echo "FAIL liste des formulaires : $BODY"; FAILURES=$((FAILURES + 1))
 fi

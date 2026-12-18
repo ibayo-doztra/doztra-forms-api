@@ -36,6 +36,14 @@ export interface ApiDefinition {
       destroy: typeof routes['forms.branding.destroy']
     }
   }
+  public: {
+    forms: {
+      show: typeof routes['public.forms.show']
+      responses: {
+        store: typeof routes['public.forms.responses.store']
+      }
+    }
+  }
   dashboard: {
     stats: typeof routes['dashboard.stats']
   }

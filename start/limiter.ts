@@ -49,3 +49,22 @@ export const resendVerificationThrottle = limiter.define('resend_verification', 
     .every('1 hour')
     .usingKey(`resend_${emailOf(ctx)}`)
 )
+
+/**
+ * Lecture d'un formulaire public : 60 par minute et par adresse IP (PRD S14). Le rendu serveur
+ * du site transmet l'IP du visiteur (X-Forwarded-For, cru seulement depuis le relais de
+ * confiance) : chaque visiteur a son propre quota, sans exemption pour le site.
+ */
+export const publicReadThrottle = limiter.define('public_read', (ctx) =>
+  limiter.allowRequests(60).every('1 minute').usingKey(`public_read_${ctx.request.ip()}`)
+)
+
+/**
+ * Envoi d'une réponse : 20 par minute pour un couple adresse IP + formulaire (PRD S4).
+ */
+export const responseSubmitThrottle = limiter.define('response_submit', (ctx) =>
+  limiter
+    .allowRequests(20)
+    .every('1 minute')
+    .usingKey(`response_submit_${ctx.request.ip()}_${ctx.params.id}`)
+)

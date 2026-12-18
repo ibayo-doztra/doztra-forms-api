@@ -13,6 +13,10 @@ export const ERROR_MESSAGES = {
   tooManyRequests: 'Trop de tentatives. Patientez quelques minutes avant de réessayer.',
   invalidCredentials: 'Email ou mot de passe incorrect.',
   emailNotConfirmed: "Votre adresse email n'est pas encore confirmée. Consultez votre boîte mail.",
+  formClosed: 'Ce formulaire est fermé aux nouvelles réponses.',
+  formWrongPassword: 'Mot de passe incorrect.',
+  formFull: 'Le nombre maximum de réponses a été atteint.',
+  responseTooLarge: 'La réponse est trop volumineuse.',
   serviceUnavailable: 'Service momentanément indisponible. Veuillez réessayer.',
 } as const
 
