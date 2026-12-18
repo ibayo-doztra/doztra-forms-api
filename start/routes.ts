@@ -52,6 +52,7 @@ router
           .post('from-template', [controllers.Forms, 'storeFromTemplate'])
           .as('store_from_template')
         router.get(':id', [controllers.Forms, 'show']).as('show')
+        router.put(':id', [controllers.Forms, 'update']).as('update')
       })
       .prefix('forms')
       .as('forms')

@@ -46,6 +46,19 @@ test.group('auth.signup', (group) => {
     assert.lengthOf(await UserRole.all(), 0)
   })
 
+  test('un nom laissé vide est enregistré comme absent', async ({ client, assert }) => {
+    for (const [index, fullName] of ['', '   ', null].entries()) {
+      const email = `vide-${index}@example.com`
+      const response = await client
+        .post('/api/v1/auth/signup')
+        .json({ ...validPayload, email, fullName })
+
+      response.assertStatus(201)
+      const user = await User.findByOrFail('email', email)
+      assert.isNull(user.fullName, JSON.stringify(fullName))
+    }
+  })
+
   test('envoie un lien de confirmation valable 24 h, dont seul le haché est stocké', async ({
     client,
     assert,

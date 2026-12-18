@@ -33,9 +33,12 @@ const bodyParserConfig = defineConfig({
     limit: '1mb',
 
     /**
-     * Normalize empty string values to null.
+     * Les chaînes vides restent des chaînes vides : le schéma d'un formulaire en contient de
+     * légitimes (description, règle de visibilité en cours de saisie), et le validateur doit
+     * classer un document comme le Zod du frontend. Un champ facultatif qui doit valoir null
+     * quand il est vide le fait dans son validateur.
      */
-    convertEmptyStringsToNull: true,
+    convertEmptyStringsToNull: false,
 
     /**
      * Content types handled by the JSON parser.
