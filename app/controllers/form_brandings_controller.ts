@@ -1,13 +1,8 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import FormPolicy from '#policies/form_policy'
 import FormService from '#services/form_service'
-import BrandingService, {
-  BRANDING_EXTNAMES,
-  BRANDING_MAX_SIZE,
-  INVALID_IMAGE_MESSAGE,
-  type BrandingKind,
-} from '#services/branding_service'
-import BusinessException from '#exceptions/business_exception'
+import BrandingService, { type BrandingKind } from '#services/branding_service'
+import { uploadBrandingValidator } from '#validators/branding'
 
 /**
  * Logo et image de couverture d'un formulaire (PRD F-F7). `kind` est limité à `logo` ou
@@ -22,11 +17,7 @@ export default class FormBrandingsController {
     await bouncer.with(FormPolicy).authorize('update', form)
     const kind = params.kind as BrandingKind
 
-    const file = request.file('file', {
-      size: BRANDING_MAX_SIZE[kind],
-      extnames: BRANDING_EXTNAMES,
-    })
-    if (!file) throw new BusinessException(INVALID_IMAGE_MESSAGE, 422)
+    const { file } = await request.validateUsing(uploadBrandingValidator, { meta: { kind } })
 
     return serialize(await BrandingService.upload(form, kind, file))
   }

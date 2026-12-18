@@ -69,7 +69,7 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     }
 
     if (httpError.code === 'E_VALIDATION_ERROR' && 'messages' in httpError) {
-      return this.renderValidationErrorAsJSON(httpError, ctx)
+      return this.renderValidationErrors(httpError.messages, httpError.status, ctx)
     }
 
     if (httpError.status >= 400 && httpError.status <= 499) {
@@ -89,5 +89,20 @@ export default class HttpExceptionHandler extends ExceptionHandler {
 
   private respond(ctx: HttpContext, status: number, message: string) {
     ctx.response.status(status).send({ errors: [{ message }] })
+  }
+
+  /**
+   * 422 de validation : seulement `field`, `message` et `rule`. Les options de la règle (`meta` :
+   * tailles, extensions…) ne sortent pas.
+   */
+  private renderValidationErrors(messages: unknown, status: number, ctx: HttpContext) {
+    const errors = (Array.isArray(messages) ? messages : []).map(
+      ({ field, message, rule }: { field?: string; message?: string; rule?: string }) => ({
+        field,
+        message,
+        rule,
+      })
+    )
+    ctx.response.status(status).send({ errors })
   }
 }

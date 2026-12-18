@@ -229,6 +229,50 @@ test.group('forms.update', (group) => {
     assert.deepEqual(form.schema.branding, { logoPath: 'forms/a/logo.png', backgroundPath: null })
   })
 
+  test('aller-retour de l’éditeur : le schéma lu (logo en URL relative) se réenregistre', async ({
+    client,
+    assert,
+  }) => {
+    const user = await UserFactory.create()
+    const form = await FormFactory.merge({
+      ownerId: user.id,
+      schema: {
+        fields: [{ id: 'f1', type: 'short_text', label: 'Nom', required: false }],
+        branding: { logoPath: `${user.id}/x/logo-1-ab.png`, backgroundPath: null },
+      },
+    } as any).create()
+    const shown = await client.get(`/api/v1/forms/${form.id}`).loginAs(user)
+    const read = editorData(shown)
+    assert.match(read.schema.branding.logoUrl, /^\/uploads\//)
+
+    const saved = await client
+      .put(`/api/v1/forms/${form.id}`)
+      .json({ title: 'Renommé', description: '', schema: read.schema })
+      .loginAs(user)
+
+    saved.assertStatus(200)
+    await form.refresh()
+    assert.equal(form.title, 'Renommé')
+    assert.deepEqual(form.schema.branding, {
+      logoPath: `${user.id}/x/logo-1-ab.png`,
+      backgroundPath: null,
+    })
+  })
+
+  test('la marque du corps n’est pas validée : n’importe quelle forme est ignorée', async ({
+    client,
+  }) => {
+    const user = await UserFactory.create()
+    const form = await FormFactory.merge({ ownerId: user.id }).create()
+
+    const response = await client
+      .put(`/api/v1/forms/${form.id}`)
+      .json(payload({ schema: { fields: [], branding: 'pas un objet' } }) as any)
+      .loginAs(user)
+
+    response.assertStatus(200)
+  })
+
   test('sans marque enregistrée, la marque du corps est ignorée', async ({ client, assert }) => {
     const user = await UserFactory.create()
     const form = await FormFactory.merge({
