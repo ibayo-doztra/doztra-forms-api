@@ -53,6 +53,8 @@ router
           .as('store_from_template')
         router.get(':id', [controllers.Forms, 'show']).as('show')
         router.put(':id', [controllers.Forms, 'update']).as('update')
+        router.patch(':id/status', [controllers.Forms, 'updateStatus']).as('update_status')
+        router.delete(':id', [controllers.Forms, 'destroy']).as('destroy')
       })
       .prefix('forms')
       .as('forms')

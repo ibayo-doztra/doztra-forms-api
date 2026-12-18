@@ -126,6 +126,14 @@ expect 422 'enregistrement invalide refusé' -X PUT "$API/forms/$FORM_ID" -c "$J
   -H 'Content-Type: application/json' -d '{"title":"","description":"","schema":{"fields":[]}}'
 expect 404 'formulaire inconnu' "$API/forms/00000000-0000-4000-8000-000000000000" \
   -c "$JAR" -b "$JAR"
+expect 200 'publication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
+  -H 'Content-Type: application/json' -d '{"status":"published"}'
+expect 200 'dépublication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
+  -H 'Content-Type: application/json' -d '{"status":"draft"}'
+expect 201 'création d’un formulaire à supprimer' -X POST "$API/forms" -c "$JAR" -b "$JAR"
+DOOMED_ID=$(json "$BODY" 'd.data.id')
+expect 204 'suppression' -X DELETE "$API/forms/$DOOMED_ID" -c "$JAR" -b "$JAR"
+expect 404 'formulaire supprimé introuvable' "$API/forms/$DOOMED_ID" -c "$JAR" -b "$JAR"
 expect 200 'liste des formulaires (2)' "$API/forms" -c "$JAR" -b "$JAR"
 if ! json "$BODY" 'd.data.length === 2 && d.data.every((f) => f.responseCount === 0)' \
   | grep -q true; then

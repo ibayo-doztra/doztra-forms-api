@@ -125,6 +125,23 @@ export default class FormService {
   }
 
   /**
+   * Publie ou dépublie (PRD F-F5). Un formulaire dépublié n'est plus visible du public.
+   */
+  static async setStatus(form: Form, status: Form['status']): Promise<Form> {
+    form.status = status
+    await form.save()
+    return form
+  }
+
+  /**
+   * Supprime le formulaire (PRD F-F6) : ses réponses et son secret partent en cascade dans la
+   * base.
+   */
+  static async delete(form: Form): Promise<void> {
+    await form.delete()
+  }
+
+  /**
    * Schéma pour l'éditeur : lecture tolérante, puis mot de passe d'accès ré-attaché depuis
    * `form_secrets`.
    */

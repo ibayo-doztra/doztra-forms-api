@@ -21,5 +21,7 @@ export interface ApiDefinition {
     storeFromTemplate: typeof routes['forms.store_from_template']
     show: typeof routes['forms.show']
     update: typeof routes['forms.update']
+    updateStatus: typeof routes['forms.update_status']
+    destroy: typeof routes['forms.destroy']
   }
 }

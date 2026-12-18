@@ -18,6 +18,8 @@ export type ScannedRoutes = {
     'forms.store_from_template': { paramsTuple?: []; params?: {} }
     'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'forms.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.update_status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'forms.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   GET: {
     'health': { paramsTuple?: []; params?: {} }
@@ -46,6 +48,12 @@ export type ScannedRoutes = {
   }
   PUT: {
     'forms.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  PATCH: {
+    'forms.update_status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  DELETE: {
+    'forms.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

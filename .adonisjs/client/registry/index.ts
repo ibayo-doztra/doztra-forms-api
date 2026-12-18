@@ -92,6 +92,18 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"]],
     types: placeholder as Registry['forms.update']['types'],
   },
+  'forms.update_status': {
+    methods: ["PATCH"],
+    pattern: '/api/v1/forms/:id/status',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"],[0,"status"]],
+    types: placeholder as Registry['forms.update_status']['types'],
+  },
+  'forms.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/forms/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"]],
+    types: placeholder as Registry['forms.destroy']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

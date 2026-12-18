@@ -19,3 +19,10 @@ export const updateFormValidator = vine.create({
   description: vine.string().maxLength(10_000),
   schema: formSchemaShape,
 })
+
+/**
+ * Publication ou dépublication (PRD F-F5).
+ */
+export const updateFormStatusValidator = vine.create({
+  status: vine.enum(['draft', 'published'] as const),
+})
