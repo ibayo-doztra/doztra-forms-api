@@ -5,9 +5,10 @@
  * au frontend.
  *
  * Copie générée depuis le frontend : toute modification d'un modèle se fait des deux côtés, et
- * le frontend vérifie que les deux listes concordent.
+ * le frontend vérifie que les deux listes concordent en important ce fichier (Vitest). Il doit
+ * donc rester autonome : aucun alias `#…` propre à l'API, seulement cet import de type relatif.
  */
-import type { FormField } from '#types/form_schema'
+import type { FormField } from '../types/form_schema.js'
 
 export interface FormTemplate {
   slug: string
