@@ -106,6 +106,22 @@ cp "$JAR" "$OLD_JAR"
 
 expect 401 'profil sans cookie' "$API/account/profile"
 expect 200 'profil avec le cookie de session' "$API/account/profile" -c "$JAR" -b "$JAR"
+
+# Formulaires du créateur (E3-03)
+expect 401 'liste des formulaires sans session' "$API/forms"
+expect 200 'liste des formulaires (vide)' "$API/forms" -c "$JAR" -b "$JAR"
+expect 201 'création d’un formulaire vide' -X POST "$API/forms" -c "$JAR" -b "$JAR"
+FORM_ID=$(json "$BODY" 'd.data.id')
+expect 201 'création depuis un modèle' -X POST "$API/forms/from-template" -c "$JAR" -b "$JAR" \
+  -H 'Content-Type: application/json' -d '{"slug":"contact-pro"}'
+expect 200 'ouverture du formulaire dans l’éditeur' "$API/forms/$FORM_ID" -c "$JAR" -b "$JAR"
+expect 404 'formulaire inconnu' "$API/forms/00000000-0000-4000-8000-000000000000" \
+  -c "$JAR" -b "$JAR"
+expect 200 'liste des formulaires (2)' "$API/forms" -c "$JAR" -b "$JAR"
+if ! json "$BODY" 'd.data.length === 2 && d.data.every((f) => f.responseCount === 0)' \
+  | grep -q true; then
+  echo "FAIL liste des formulaires : $BODY"; FAILURES=$((FAILURES + 1))
+fi
 expect 204 'déconnexion' -X POST "$API/account/logout" -c "$JAR" -b "$JAR"
 expect 401 'ancien cookie refusé après déconnexion' "$API/account/profile" -b "$OLD_JAR"
 

@@ -15,4 +15,10 @@ export interface ApiDefinition {
     profile: typeof routes['account.profile']
     logout: typeof routes['account.logout']
   }
+  forms: {
+    index: typeof routes['forms.index']
+    store: typeof routes['forms.store']
+    storeFromTemplate: typeof routes['forms.store_from_template']
+    show: typeof routes['forms.show']
+  }
 }

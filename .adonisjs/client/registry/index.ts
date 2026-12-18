@@ -62,6 +62,30 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"logout"]],
     types: placeholder as Registry['account.logout']['types'],
   },
+  'forms.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/forms',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"]],
+    types: placeholder as Registry['forms.index']['types'],
+  },
+  'forms.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/forms',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"]],
+    types: placeholder as Registry['forms.store']['types'],
+  },
+  'forms.store_from_template': {
+    methods: ["POST"],
+    pattern: '/api/v1/forms/from-template',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[0,"from-template"]],
+    types: placeholder as Registry['forms.store_from_template']['types'],
+  },
+  'forms.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/forms/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"]],
+    types: placeholder as Registry['forms.show']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

@@ -10,6 +10,14 @@ import type { FormBranding, FormField, FormSchemaDocument, FormSettings } from '
 export const DEFAULT_CONFIRMATION_MESSAGE = 'Merci pour votre réponse !'
 
 /**
+ * Réglages d'un nouveau formulaire, comme `defaultSettings()` du frontend (sans mot de passe,
+ * qui vit dans `form_secrets`).
+ */
+export function defaultSettings(): FormSettings {
+  return normalizeSettings({ access: {}, submission: {}, notifications: {} })
+}
+
+/**
  * Schéma du formulaire tel que l'éditeur l'envoie : le mot de passe d'accès y figure encore.
  */
 export interface FormSchemaWithPassword {
