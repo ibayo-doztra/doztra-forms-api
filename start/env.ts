@@ -46,4 +46,29 @@ export default await Env.create(new URL('../', import.meta.url), {
   DB_USER: Env.schema.string(),
   DB_PASSWORD: Env.schema.secret(),
   DB_DATABASE: Env.schema.string(),
+
+  /**
+   * Emails (E2-01). Facultatives hors production (Mailpit local par défaut) ; exigées en
+   * production par config/mail.ts.
+   */
+  MAIL_FROM_NAME: Env.schema.string.optional(),
+  MAIL_FROM_ADDRESS: Env.schema.string.optional({ format: 'email' }),
+  SMTP_HOST: Env.schema.string.optional({ format: 'host' }),
+  SMTP_PORT: Env.schema.number.optional(),
+  SMTP_SECURE: Env.schema.boolean.optional(),
+  SMTP_USERNAME: Env.schema.string.optional(),
+  SMTP_PASSWORD: Env.schema.secret.optional(),
+
+  /**
+   * Connexion Google (E2-04). Facultatives hors production (le bouton Google renvoie alors sur
+   * /auth?error=google_unavailable) ; exigées en production par config/ally.ts.
+   */
+  GOOGLE_CLIENT_ID: Env.schema.string.optional(),
+  GOOGLE_CLIENT_SECRET: Env.schema.secret.optional(),
+
+  /**
+   * Limites de débit (E2-05) : compteurs en base (table rate_limits) par défaut ; `memory`
+   * pour les tests.
+   */
+  LIMITER_STORE: Env.schema.enum.optional(['database', 'memory'] as const),
 })

@@ -104,6 +104,20 @@ Les deux routes passent par le relais du site : `callbackUrl` vaut
 Cloud. Les redirections de retour sont des chemins du site (même origine). Aucun jeton ni code
 n'est transmis au navigateur.
 
+Règles retenues (E2-04, `GoogleAccountService`, `GoogleAuthController`) :
+
+- Rapprochement par email seulement si Google certifie l'adresse (`emailVerificationState`) ;
+  sinon `/auth?error=email_unverified`. Adresse déjà reliée à un autre `google_id` :
+  `/auth?error=account_conflict` (le lien existant n'est jamais remplacé).
+- Compte existant **jamais confirmé** : relié, confirmé, et son mot de passe **retiré** (sinon
+  quiconque a inscrit l'adresse sans la posséder garderait l'accès : pré-détournement).
+- Autres codes : `access_denied` (refus chez Google), `google` (état absent ou faux, panne),
+  `google_unavailable` (identifiants absents hors production ; exigés en production).
+- `redirect.forwardQueryString` est désactivé (`config/app.ts`) : une redirection ne recopie
+  jamais le `code` d'autorisation dans l'URL du site.
+- Tests : `GoogleDriver.prototype.user` remplacé, cookie `google_oauth_state` posé par
+  `withEncryptedCookie` ; le contrôle d'état d'Ally reste réel.
+
 ## Droits du créateur (Bouncer)
 
 ```sh

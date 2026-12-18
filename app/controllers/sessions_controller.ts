@@ -1,21 +1,19 @@
-import User from '#models/user'
 import { loginValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
+import AuthenticationService from '#services/authentication_service'
 import UserTransformer from '#transformers/user_transformer'
 
 export default class SessionsController {
   /**
-   * Ouvre la session : l'identifiant de session est régénéré par login(), puis marqué au nom de
-   * l'utilisateur pour pouvoir détruire toutes ses sessions (suppression du compte).
+   * Connexion par email et mot de passe : session par cookie, jamais de jeton.
    */
   async store({ request, auth, session, serialize }: HttpContext) {
     const { email, password } = await request.validateUsing(loginValidator)
 
-    const user = await User.verifyCredentials(email, password)
-    await auth.use('web').login(user)
-    await session.tag(user.id)
+    const user = await AuthenticationService.attempt(email, password)
+    await AuthenticationService.openSession({ auth, session }, user)
 
-    return serialize(UserTransformer.transform(user))
+    return serialize(UserTransformer.transform(user).useVariant('toAccount'))
   }
 
   /**

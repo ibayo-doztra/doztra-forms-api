@@ -26,6 +26,30 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"login"]],
     types: placeholder as Registry['auth.login']['types'],
   },
+  'auth.verify_email': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/verify-email',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"verify-email"]],
+    types: placeholder as Registry['auth.verify_email']['types'],
+  },
+  'auth.resend_verification': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/resend-verification',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"resend-verification"]],
+    types: placeholder as Registry['auth.resend_verification']['types'],
+  },
+  'auth.google_redirect': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/auth/google/redirect',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"google"],[0,"redirect"]],
+    types: placeholder as Registry['auth.google_redirect']['types'],
+  },
+  'auth.google_callback': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/auth/google/callback',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"google"],[0,"callback"]],
+    types: placeholder as Registry['auth.google_callback']['types'],
+  },
   'account.profile': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/account/profile',

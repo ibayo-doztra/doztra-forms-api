@@ -41,7 +41,14 @@ export const plugins: Config['plugins'] = [
  * The teardown functions are executed after all the tests
  */
 export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
-  setup: [() => testUtils.db().migrate()],
+  setup: [
+    () => testUtils.db().migrate(),
+    // Aucun email réel pendant les tests : chaque test peut rappeler mail.fake() pour en lire.
+    async () => {
+      const { default: mail } = await import('@adonisjs/mail/services/main')
+      mail.fake()
+    },
+  ],
   teardown: [],
 }
 
@@ -50,6 +57,14 @@ export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
  * Learn more - https://japa.dev/docs/test-suites#lifecycle-hooks
  */
 export const configureSuite: Config['configureSuite'] = (suite) => {
+  // Compteurs de débit remis à zéro avant chaque test : un test n'hérite pas des essais d'un autre.
+  const clearLimits = async () => {
+    const { default: limiter } = await import('@adonisjs/limiter/services/main')
+    await limiter.clear(['memory'])
+  }
+  suite.onGroup((group) => group.each.setup(clearLimits))
+  suite.onTest((test) => test.setup(clearLimits))
+
   if (['browser', 'functional', 'e2e'].includes(suite.name)) {
     return suite.setup(() => testUtils.httpServer().start())
   }

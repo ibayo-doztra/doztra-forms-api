@@ -1,5 +1,8 @@
 import { test } from '@japa/runner'
+import { UserFactory } from '#database/factories/user_factory'
+import mail from '@adonisjs/mail/services/main'
 import User from '#models/user'
+import EmailVerificationService from '#services/email_verification_service'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { frontendOrigin } from '#config/app'
 import { ERROR_MESSAGES } from '#exceptions/messages'
@@ -14,7 +17,7 @@ test.group('security.verify_origin', (group) => {
   group.each.setup(() => testUtils.db().truncate())
 
   test('refuse une écriture venant d’une autre origine (403)', async ({ client, assert }) => {
-    await User.create(credentials)
+    await UserFactory.merge(credentials).create()
 
     const response = await client
       .post('/api/v1/auth/login')
@@ -24,6 +27,43 @@ test.group('security.verify_origin', (group) => {
     response.assertStatus(403)
     assert.deepEqual(response.body(), { errors: [{ message: ERROR_MESSAGES.forbidden }] } as any)
     response.assertCookieMissing('doztra-session')
+  })
+
+  test('refuse chaque écriture du compte depuis une autre origine, sans effet', async ({
+    client,
+    assert,
+  }) => {
+    const user = await UserFactory.merge(credentials).apply('unverified').create()
+    const token = await EmailVerificationService.issue(user)
+    const { mails } = mail.fake()
+    const writes: Array<[string, Record<string, unknown>]> = [
+      [
+        '/api/v1/auth/signup',
+        {
+          fullName: null,
+          email: 'nouveau@example.com',
+          password: credentials.password,
+          passwordConfirmation: credentials.password,
+        },
+      ],
+      ['/api/v1/auth/login', credentials],
+      ['/api/v1/auth/verify-email', { token }],
+      ['/api/v1/auth/resend-verification', { email: credentials.email }],
+      ['/api/v1/account/logout', {}],
+    ]
+
+    for (const [url, body] of writes) {
+      const response = await client
+        .post(url)
+        .header('Origin', 'https://attaquant.example')
+        .json(body)
+      assert.equal(response.status(), 403, url)
+    }
+
+    assert.isNull(await User.findBy('email', 'nouveau@example.com'))
+    await user.refresh()
+    assert.isNull(user.emailVerifiedAt)
+    mails.assertNoneQueued()
   })
 
   test('refuse une écriture marquée Sec-Fetch-Site: cross-site', async ({ client }) => {
@@ -36,7 +76,7 @@ test.group('security.verify_origin', (group) => {
   })
 
   test('accepte une écriture depuis l’origine du site', async ({ client }) => {
-    await User.create(credentials)
+    await UserFactory.merge(credentials).create()
 
     const response = await client
       .post('/api/v1/auth/login')

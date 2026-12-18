@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Parcours de bout en bout contre un serveur démarré (build de production en CI).
-# Usage : bash scripts/e2e-smoke.sh http://127.0.0.1:3333
+# Usage : MAILPIT_URL=http://127.0.0.1:8025 bash scripts/e2e-smoke.sh http://127.0.0.1:3333
+# MAILPIT_URL est obligatoire : la connexion exige l'adresse confirmée par le lien de l'email.
+# Limites de débit : 2 inscriptions par passage ; au-delà de 2 passages par heure contre le même
+# serveur, vider la table rate_limits.
 # À enrichir à chaque lot : un parcours par fonctionnalité livrée (voir docs/CI-CD.md).
 set -euo pipefail
 
 BASE="${1:-http://127.0.0.1:3333}"
+: "${MAILPIT_URL:?MAILPIT_URL requis (lien de confirmation lu dans Mailpit)}"
 API="$BASE/api/v1"
 EMAIL="e2e-$(date +%s)-$RANDOM@example.com"
 PASSWORD='motdepasse-e2e-solide'
@@ -44,6 +48,43 @@ if json "$BODY" 'd.data.password !== undefined || d.data.token !== undefined' | 
   echo "FAIL mot de passe ou jeton dans la réponse"; FAILURES=$((FAILURES + 1))
 fi
 expect 401 'pas de session après inscription' "$API/account/profile" -c "$JAR" -b "$JAR"
+expect 403 'connexion refusée tant que l’adresse n’est pas confirmée' -X POST "$API/auth/login" \
+  -H 'Content-Type: application/json' -c "$JAR" -b "$JAR" \
+  -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}"
+
+# Email de confirmation : reçu, et lien vers FRONTEND_URL/auth/verify.
+{
+  MAIL_TEXT=""
+  for i in $(seq 1 20); do
+    MAIL_ID=$(curl -fsS "$MAILPIT_URL/api/v1/search?query=to:$EMAIL" \
+      | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{const m=JSON.parse(s).messages;process.stdout.write(m.length?m[0].ID:'')})")
+    if [ -n "$MAIL_ID" ]; then
+      MAIL_TEXT=$(curl -fsS "$MAILPIT_URL/api/v1/message/$MAIL_ID" | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>process.stdout.write(JSON.parse(s).Text))")
+      break
+    fi
+    sleep 0.5
+  done
+  if echo "$MAIL_TEXT" | grep -q "${FRONTEND_URL:-https://}.*/auth/verify?token="; then
+    echo "ok   email de confirmation reçu avec son lien"
+  else
+    echo "FAIL email de confirmation absent ou sans lien"; FAILURES=$((FAILURES + 1))
+  fi
+  TOKEN=$(echo "$MAIL_TEXT" | sed -n 's/.*token=\([A-Za-z0-9_-]*\).*/\1/p' | head -1)
+  expect 204 'confirmation de l’adresse' -X POST "$API/auth/verify-email" \
+    -H 'Content-Type: application/json' -d "{\"token\":\"$TOKEN\"}"
+  expect 400 'lien de confirmation déjà utilisé' -X POST "$API/auth/verify-email" \
+    -H 'Content-Type: application/json' -d "{\"token\":\"$TOKEN\"}"
+}
+# Renvoi de confirmation : réponse identique pour un email inconnu, puis limite de 3 par heure
+# et par email (compteurs en base, PRD S4).
+UNKNOWN="inconnu-$EMAIL"
+for i in 1 2 3; do
+  expect 202 "renvoi de confirmation $i/3 (réponse identique pour un email inconnu)" -X POST \
+    "$API/auth/resend-verification" -H 'Content-Type: application/json' \
+    -d "{\"email\":\"$UNKNOWN\"}"
+done
+expect 429 'renvoi de confirmation limité' -X POST "$API/auth/resend-verification" \
+  -H 'Content-Type: application/json' -d "{\"email\":\"$UNKNOWN\"}"
 
 expect 400 'connexion avec un mauvais mot de passe' -X POST "$API/auth/login" \
   -H 'Content-Type: application/json' -d "{\"email\":\"$EMAIL\",\"password\":\"mauvais\"}"
@@ -58,12 +99,25 @@ expect 415 'formulaire urlencoded refusé' -X POST "$API/auth/login" \
 expect 200 'connexion (cookie de session)' -X POST "$API/auth/login" \
   -H 'Content-Type: application/json' -c "$JAR" -b "$JAR" \
   -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}"
+if ! json "$BODY" 'Array.isArray(d.data.roles)' | grep -q true; then
+  echo "FAIL rôles absents de la réponse de connexion"; FAILURES=$((FAILURES + 1))
+fi
 cp "$JAR" "$OLD_JAR"
 
 expect 401 'profil sans cookie' "$API/account/profile"
 expect 200 'profil avec le cookie de session' "$API/account/profile" -c "$JAR" -b "$JAR"
 expect 204 'déconnexion' -X POST "$API/account/logout" -c "$JAR" -b "$JAR"
 expect 401 'ancien cookie refusé après déconnexion' "$API/account/profile" -b "$OLD_JAR"
+
+# Google : redirection avec état vers Google (le retour, lui, exige un vrai compte Google).
+GOOGLE_HEADERS=$(curl -sS -o /dev/null -D - "$API/auth/google/redirect")
+if echo "$GOOGLE_HEADERS" | grep -qi '^location: https://accounts.google.com/.*state=' \
+  && echo "$GOOGLE_HEADERS" | grep -qi '^set-cookie: google_oauth_state='; then
+  echo "ok   redirection Google avec état"
+else
+  echo "FAIL redirection Google sans état"; FAILURES=$((FAILURES + 1))
+fi
+expect 302 'retour Google sans état refusé' "$API/auth/google/callback?code=x&state=y"
 
 if curl -sS -o /dev/null -D - -X OPTIONS "$API/auth/login" -H 'Origin: https://attaquant.example' \
   -H 'Access-Control-Request-Method: POST' | grep -qi '^access-control-allow-origin'; then

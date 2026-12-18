@@ -12,4 +12,12 @@ export default class UserTransformer extends BaseTransformer<User> {
       'initials',
     ])
   }
+
+  /**
+   * Utilisateur connecté (connexion, profil) : ajoute ses rôles, chargés au préalable par
+   * `AuthenticationService.loadAccount`.
+   */
+  toAccount() {
+    return { ...this.toObject(), roles: this.resource.roles.map(({ role }) => role) }
+  }
 }
