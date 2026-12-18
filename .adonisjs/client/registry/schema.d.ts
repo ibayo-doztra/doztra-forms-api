@@ -372,6 +372,45 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/users_controller').default['destroy']>>>
     }
   }
+  'backoffice.forms.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/backoffice/forms'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/backoffice').listFormsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'backoffice.forms.update_status': {
+    methods: ["PATCH"]
+    pattern: '/api/v1/backoffice/forms/:id/status'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/form').updateFormStatusValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/form').updateFormStatusValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['updateStatus']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['updateStatus']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['updateStatus']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'backoffice.forms.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/backoffice/forms/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/backoffice/forms_controller').default['destroy']>>>
+    }
+  }
   'dashboard.stats': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/dashboard/stats'

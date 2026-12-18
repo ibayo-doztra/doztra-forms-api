@@ -110,6 +110,7 @@ expect 200 'profil avec le cookie de session' "$API/account/profile" -c "$JAR" -
 expect 401 'backoffice sans session' "$API/backoffice/context"
 expect 403 'backoffice refusé à un créateur' "$API/backoffice/context" -c "$JAR" -b "$JAR"
 expect 403 'comptes du backoffice refusés à un créateur' "$API/backoffice/users" -c "$JAR" -b "$JAR"
+expect 403 'formulaires du backoffice refusés à un créateur' "$API/backoffice/forms" -c "$JAR" -b "$JAR"
 expect 403 'suppression d’un compte refusée à un créateur' -X DELETE \
   "$API/backoffice/users/00000000-0000-4000-8000-000000000000" -c "$JAR" -b "$JAR"
 

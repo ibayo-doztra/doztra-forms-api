@@ -6,6 +6,7 @@
 export const controllers = {
   backoffice: {
     Context: () => import('#controllers/backoffice/context_controller'),
+    Forms: () => import('#controllers/backoffice/forms_controller'),
     Users: () => import('#controllers/backoffice/users_controller'),
   },
   Dashboard: () => import('#controllers/dashboard_controller'),

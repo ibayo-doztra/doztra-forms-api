@@ -21,3 +21,13 @@ const permissionsShape = Object.fromEntries(
 export const updatePermissionsValidator = vine.create({
   permissions: vine.object(permissionsShape),
 })
+
+/**
+ * Formulaires de tous les créateurs : pagination, recherche sur le titre ou l'email du
+ * propriétaire, filtre de statut.
+ */
+export const listFormsValidator = vine.create({
+  ...paginationFields(),
+  search: vine.string().trim().maxLength(200).optional(),
+  status: vine.enum(['draft', 'published'] as const).optional(),
+})

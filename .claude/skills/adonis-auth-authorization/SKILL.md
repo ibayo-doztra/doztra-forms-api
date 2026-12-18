@@ -201,6 +201,13 @@ la permission ; le service ajoute les règles propres aux comptes :
 - la suppression passe par la cascade en base (formulaires, réponses, sessions, rôles,
   permissions), puis efface les fichiers `{userId}/` du disque.
 
+Formulaires (E5-04) : `BackofficeFormService`, routes `backoffice.forms.*`. La liste joint
+`users` pour l'email du propriétaire et compte les réponses en sous-requête, sans jamais charger
+le schéma. Le changement de statut et la suppression verrouillent la ligne, écrivent l'audit
+dans la même transaction (statut inchangé : pas de trace) et effacent les fichiers après la
+suppression. Ici, pas de filtre `owner_id` : c'est la permission du backoffice qui donne
+l'accès à tous les formulaires.
+
 ## Audit
 
 Chaque écriture backoffice appelle, dans la même transaction que l'écriture :
