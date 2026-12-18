@@ -190,6 +190,17 @@ En place (E5-01) :
 - `PUT …/permissions` n'accepte que les 15 clés connues (validateur à clés explicites) ;
 - supprimer un compte détruit ses sessions et supprime ses formulaires.
 
+En place (E5-03) : `BackofficeUserService`, routes `backoffice.users.*`. Le middleware vérifie
+la permission ; le service ajoute les règles propres aux comptes :
+- **aucune écriture sur son propre compte** (rôles, permissions, suppression) : 403. Cela
+  empêche l'auto-promotion d'un compte `users.write` et la perte du dernier super-admin ;
+- un **compte super-admin**, ou le rôle `superadmin`, ne se gère que par un super-admin ;
+- `PUT …/permissions` exige la matrice complète des 15 booléens JSON (`strict`). Les autres clés
+  sont ignorées, et l'audit garde `before` et `after` ;
+- accorder ou retirer un rôle est idempotent, et un appel sans effet n'est pas tracé ;
+- la suppression passe par la cascade en base (formulaires, réponses, sessions, rôles,
+  permissions), puis efface les fichiers `{userId}/` du disque.
+
 ## Audit
 
 Chaque écriture backoffice appelle, dans la même transaction que l'écriture :

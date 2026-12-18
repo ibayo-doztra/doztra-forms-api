@@ -46,6 +46,17 @@ export interface ApiDefinition {
   }
   backoffice: {
     context: typeof routes['backoffice.context']
+    users: {
+      index: typeof routes['backoffice.users.index']
+      roles: {
+        grant: typeof routes['backoffice.users.roles.grant']
+        revoke: typeof routes['backoffice.users.roles.revoke']
+      }
+      permissions: {
+        update: typeof routes['backoffice.users.permissions.update']
+      }
+      destroy: typeof routes['backoffice.users.destroy']
+    }
   }
   dashboard: {
     stats: typeof routes['dashboard.stats']

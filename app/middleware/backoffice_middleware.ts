@@ -19,7 +19,8 @@ export interface BackofficeRequirement {
  */
 export default class BackofficeMiddleware {
   async handle(ctx: HttpContext, next: NextFn, requirement: BackofficeRequirement = {}) {
-    const access = await BackofficeAccess.for(ctx.auth.getUserOrFail())
+    // Déjà calculés par le middleware du groupe : une seule lecture par requête.
+    const access = ctx.backoffice ?? (await BackofficeAccess.for(ctx.auth.getUserOrFail()))
     const { section, level } = requirement
 
     const allowed =

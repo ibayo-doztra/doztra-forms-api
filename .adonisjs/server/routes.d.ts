@@ -27,6 +27,11 @@ export type ScannedRoutes = {
     'public.forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'public.forms.responses.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'backoffice.context': { paramsTuple?: []; params?: {} }
+    'backoffice.users.index': { paramsTuple?: []; params?: {} }
+    'backoffice.users.roles.grant': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'role': ParamValue} }
+    'backoffice.users.roles.revoke': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'role': ParamValue} }
+    'backoffice.users.permissions.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'backoffice.users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   GET: {
@@ -40,6 +45,7 @@ export type ScannedRoutes = {
     'forms.responses.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'public.forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'backoffice.context': { paramsTuple?: []; params?: {} }
+    'backoffice.users.index': { paramsTuple?: []; params?: {} }
     'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
@@ -53,6 +59,7 @@ export type ScannedRoutes = {
     'forms.responses.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'public.forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'backoffice.context': { paramsTuple?: []; params?: {} }
+    'backoffice.users.index': { paramsTuple?: []; params?: {} }
     'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   POST: {
@@ -68,6 +75,8 @@ export type ScannedRoutes = {
   }
   PUT: {
     'forms.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'backoffice.users.roles.grant': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'role': ParamValue} }
+    'backoffice.users.permissions.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   PATCH: {
     'forms.update_status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -75,6 +84,8 @@ export type ScannedRoutes = {
   DELETE: {
     'forms.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'forms.branding.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
+    'backoffice.users.roles.revoke': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'role': ParamValue} }
+    'backoffice.users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {
