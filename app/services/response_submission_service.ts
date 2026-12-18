@@ -1,4 +1,3 @@
-import { timingSafeEqual } from 'node:crypto'
 import db from '@adonisjs/lucid/services/db'
 import FormModel from '#models/form'
 import FormSecret from '#models/form_secret'
@@ -6,6 +5,7 @@ import Response from '#models/response'
 import BusinessException from '#exceptions/business_exception'
 import { ERROR_MESSAGES } from '#exceptions/messages'
 import FormSchemaService from '#services/form_schema_service'
+import FormPasswordGuard from '#services/form_password_guard'
 import { invalidDataMessage, validateResponseData } from '#services/response_data_validator'
 import { DEFAULT_CONFIRMATION_MESSAGE } from '#services/form_schema_service'
 
@@ -34,7 +34,11 @@ export type SubmissionReceipt = {
  * le plafond.
  */
 export default class ResponseSubmissionService {
-  static async submit(formId: string, input: ResponseSubmission): Promise<SubmissionReceipt> {
+  static async submit(
+    formId: string,
+    input: ResponseSubmission,
+    clientIp: string
+  ): Promise<SubmissionReceipt> {
     if (Buffer.byteLength(JSON.stringify(input.data)) > MAX_RESPONSE_BYTES) {
       throw new BusinessException(ERROR_MESSAGES.responseTooLarge, 413)
     }
@@ -53,8 +57,13 @@ export default class ResponseSubmissionService {
       }
 
       const secret = await FormSecret.query({ client: trx }).where('form_id', form.id).first()
-      if (secret?.accessPassword && !samePassword(input.password ?? '', secret.accessPassword)) {
-        throw new BusinessException(ERROR_MESSAGES.formWrongPassword, 403)
+      if (secret?.accessPassword) {
+        await FormPasswordGuard.check(
+          form.id,
+          clientIp,
+          input.password ?? '',
+          secret.accessPassword
+        )
       }
 
       const maxResponses = settings?.submission.maxResponses
@@ -91,18 +100,4 @@ function isClosed(closeAt: string | null | undefined): boolean {
   if (!closeAt) return false
   const time = Date.parse(closeAt)
   return !Number.isNaN(time) && time <= Date.now()
-}
-
-/**
- * Comparaison en temps constant des octets saisis et attendus. Seule la longueur peut se
- * déduire du temps de réponse ; les essais sont de toute façon limités par IP et formulaire.
- */
-function samePassword(given: string, expected: string): boolean {
-  const givenBytes = Buffer.from(given, 'utf8')
-  const expectedBytes = Buffer.from(expected, 'utf8')
-  if (givenBytes.length !== expectedBytes.length) {
-    timingSafeEqual(expectedBytes, expectedBytes)
-    return false
-  }
-  return timingSafeEqual(givenBytes, expectedBytes)
 }

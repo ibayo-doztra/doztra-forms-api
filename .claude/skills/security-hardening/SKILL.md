@@ -129,6 +129,17 @@ supprime tout ce qui permet de **découvrir** des données.
 - **Détection** : journaliser les 429 et les 404 répétés par IP (pino) ; `fail2ban` sur les
   journaux Nginx pour bannir les IP abusives (skill `hostinger-vps-deployment`).
 
+### Adresse du visiteur derrière le site
+
+Les limites par IP utilisent `request.ip()`. L'en-tête `X-Forwarded-For` n'est cru que depuis
+`TRUSTED_PROXIES` (défaut `loopback`, `config/app.ts`).
+- Le relais `/api` et le **rendu serveur** de `/f/:formId` (appel direct à `API_URL`) transmettent
+  l'IP du visiteur : en-tête reçu du frontal, auquel s'ajoute l'adresse du pair. Chaque visiteur
+  garde ainsi son propre quota.
+- **Aucune exemption** pour l'adresse du site, qui ouvrirait un contournement du quota à un
+  robot.
+- Testé par `tests/functional/security/public_limits.spec.ts`.
+
 ## 6. Autres règles
 
 - **SSRF** (`webhookUrl`, E9-02) : résoudre l'hôte et refuser les adresses privées, de bouclage,

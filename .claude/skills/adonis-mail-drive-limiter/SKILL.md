@@ -87,6 +87,13 @@ En place (E3-06) :
 
 ## Limites de débit — `@adonisjs/limiter`
 
+En place pour le formulaire public (E4-03) :
+- lecture `public.forms.show` : 60/min par IP (`publicReadThrottle`) ;
+- envoi `public.forms.responses.store` : 20/min par IP + formulaire (`responseSubmitThrottle`) ;
+- mot de passe d'un formulaire : 10 essais **faux** / 10 min par IP + formulaire
+  (`FormPasswordGuard`, `limiter.use(...).penalize`) ; ensuite 429 même avec le bon, et un bon
+  essai remet le compteur à zéro.
+
 ```sh
 node ace add @adonisjs/limiter --store=database
 ```
