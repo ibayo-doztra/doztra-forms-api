@@ -50,6 +50,12 @@ backoffice), noms de fichiers, `redirectUrl`, `webhookUrl`.
   `src/lib/sanitize-html.ts` (`b strong i em u s a p br ul ol li blockquote h2 h3 span` ;
   `href target rel` ; schémas `http`, `https`, `mailto`). Les deux listes changent dans le même
   commit. Au rendu serveur, le frontend retire toutes les balises (comportement existant).
+  En place (E3-09) : listes dans `app/data/rich_text_policy.ts` (fichier autonome, importé par
+  le frontend pour son test de parité) ; `HtmlSanitizer.clean()` appliqué par
+  `FormService.save` à la description et à `settings.submission.confirmationMessage`. Les
+  liens reçoivent `target="_blank" rel="noopener noreferrer nofollow"` ; un `href` d'un autre
+  schéma est retiré (le texte du lien reste). Le message de confirmation est donc du HTML
+  assaini : l'afficher avec `sanitizeHtml`, comme la description.
 - Les réponses sont toujours rendues comme du **texte**, jamais comme du HTML.
 - URL saisies (`redirectUrl`, `webhookUrl`, liens) : `vine.string().url({ protocols: ['https', 'http'] })`.
   Refuser `javascript:`, `data:`, `vbscript:`. `redirectUrl` est une redirection ouverte assumée

@@ -120,6 +120,69 @@ test.group('forms.update', (group) => {
     assert.equal(form.schema.fields[0].label, '')
   })
 
+  test('assainit la description et le message de confirmation avant de les enregistrer', async ({
+    client,
+    assert,
+  }) => {
+    const user = await UserFactory.create()
+    const form = await FormFactory.merge({ ownerId: user.id }).create()
+    const base = settings()
+
+    const response = await client
+      .put(`/api/v1/forms/${form.id}`)
+      .json(
+        payload({
+          description:
+            '<p onclick="alert(1)">Bienvenue <a href="javascript:alert(1)">ici</a></p><script>alert(2)</script>',
+          schema: {
+            fields: [],
+            settings: {
+              ...base,
+              submission: {
+                ...base.submission,
+                confirmationMessage: '<p>Merci</p><img src=x onerror="alert(3)">',
+              },
+            },
+          },
+        })
+      )
+      .loginAs(user)
+
+    response.assertStatus(200)
+    await form.refresh()
+    assert.equal(
+      form.description,
+      '<p>Bienvenue <a target="_blank" rel="noopener noreferrer nofollow">ici</a></p>'
+    )
+    assert.equal(form.schema.settings?.submission.confirmationMessage, '<p>Merci</p>')
+    assert.equal(
+      editorData(response).schema.settings.submission.confirmationMessage,
+      '<p>Merci</p>'
+    )
+  })
+
+  test('refuse une URL de redirection ou de webhook qui n’est pas http(s) (422): {$self}')
+    .with(['javascript:alert(1)', 'data:text/html,x', 'ftp://exemple.fr', '//exemple.fr'])
+    .run(async ({ client, assert }, url) => {
+      const user = await UserFactory.create()
+      const form = await FormFactory.merge({ ownerId: user.id }).create()
+      const before = form.schema
+      const base = settings()
+
+      for (const next of [
+        { ...base, submission: { ...base.submission, redirectUrl: url } },
+        { ...base, notifications: { ...base.notifications, webhookUrl: url } },
+      ]) {
+        const response = await client
+          .put(`/api/v1/forms/${form.id}`)
+          .json(payload({ schema: { fields: [], settings: next } }))
+          .loginAs(user)
+        response.assertStatus(422)
+      }
+      await form.refresh()
+      assert.deepEqual(form.schema, before)
+    })
+
   test('garde la marque enregistrée, jamais celle du corps', async ({ client, assert }) => {
     const user = await UserFactory.create()
     const form = await FormFactory.merge({

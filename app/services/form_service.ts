@@ -7,6 +7,7 @@ import FormModel from '#models/form'
 import type User from '#models/user'
 import { FORM_TEMPLATES, type FormTemplate } from '#data/form_templates'
 import FormSchemaService from '#services/form_schema_service'
+import HtmlSanitizer from '#services/html_sanitizer'
 import BrandingService, { type BrandingWithUrls } from '#services/branding_service'
 import type { FormField, FormSchemaDocument } from '#types/form_schema'
 import { defaultSettings } from '#services/form_schema_service'
@@ -108,8 +109,12 @@ export default class FormService {
       const { branding } = await FormSchemaService.safeParse(locked.schema)
       const next: FormSchemaDocument = { fields: schema.fields }
       if (branding) next.branding = branding
-      if (schema.settings) next.settings = schema.settings
-      locked.merge({ title: input.title, description: input.description, schema: next })
+      if (schema.settings) next.settings = cleanSettings(schema.settings)
+      locked.merge({
+        title: input.title,
+        description: HtmlSanitizer.clean(input.description),
+        schema: next,
+      })
       await locked.save()
 
       if (password) {
@@ -186,4 +191,17 @@ function cloneTemplateFields(template: FormTemplate): FormField[] {
 
 function newFieldId(): string {
   return `f_${Date.now().toString(36)}_${randomBytes(4).toString('hex')}`
+}
+
+/**
+ * Message de confirmation assaini comme la description (PRD D18).
+ */
+function cleanSettings(settings: NonNullable<FormSchemaDocument['settings']>) {
+  return {
+    ...settings,
+    submission: {
+      ...settings.submission,
+      confirmationMessage: HtmlSanitizer.clean(settings.submission.confirmationMessage),
+    },
+  }
 }
