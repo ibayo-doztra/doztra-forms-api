@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Parcours de bout en bout contre un serveur démarré (build de production en CI).
-# Usage : bash scripts/e2e-smoke.sh http://127.0.0.1:3333
+# Usage : MAILPIT_URL=http://127.0.0.1:8025 bash scripts/e2e-smoke.sh http://127.0.0.1:3333
+# MAILPIT_URL est obligatoire : la connexion exige l'adresse confirmée par le lien de l'email.
 # À enrichir à chaque lot : un parcours par fonctionnalité livrée (voir docs/CI-CD.md).
 set -euo pipefail
 
 BASE="${1:-http://127.0.0.1:3333}"
+: "${MAILPIT_URL:?MAILPIT_URL requis (lien de confirmation lu dans Mailpit)}"
 API="$BASE/api/v1"
 EMAIL="e2e-$(date +%s)-$RANDOM@example.com"
 PASSWORD='motdepasse-e2e-solide'
@@ -44,9 +46,12 @@ if json "$BODY" 'd.data.password !== undefined || d.data.token !== undefined' | 
   echo "FAIL mot de passe ou jeton dans la réponse"; FAILURES=$((FAILURES + 1))
 fi
 expect 401 'pas de session après inscription' "$API/account/profile" -c "$JAR" -b "$JAR"
+expect 403 'connexion refusée tant que l’adresse n’est pas confirmée' -X POST "$API/auth/login" \
+  -H 'Content-Type: application/json' -c "$JAR" -b "$JAR" \
+  -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}"
 
-# Email de confirmation (si un Mailpit est fourni) : reçu, et lien vers FRONTEND_URL/auth/verify.
-if [ -n "${MAILPIT_URL:-}" ]; then
+# Email de confirmation : reçu, et lien vers FRONTEND_URL/auth/verify.
+{
   MAIL_TEXT=""
   for i in $(seq 1 20); do
     MAIL_ID=$(curl -fsS "$MAILPIT_URL/api/v1/search?query=to:$EMAIL" \
@@ -67,7 +72,7 @@ if [ -n "${MAILPIT_URL:-}" ]; then
     -H 'Content-Type: application/json' -d "{\"token\":\"$TOKEN\"}"
   expect 400 'lien de confirmation déjà utilisé' -X POST "$API/auth/verify-email" \
     -H 'Content-Type: application/json' -d "{\"token\":\"$TOKEN\"}"
-fi
+}
 expect 202 'renvoi de confirmation (réponse identique pour un email inconnu)' -X POST \
   "$API/auth/resend-verification" -H 'Content-Type: application/json' \
   -d '{"email":"inconnu-e2e@example.com"}'
@@ -85,6 +90,9 @@ expect 415 'formulaire urlencoded refusé' -X POST "$API/auth/login" \
 expect 200 'connexion (cookie de session)' -X POST "$API/auth/login" \
   -H 'Content-Type: application/json' -c "$JAR" -b "$JAR" \
   -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}"
+if ! json "$BODY" 'Array.isArray(d.data.roles)' | grep -q true; then
+  echo "FAIL rôles absents de la réponse de connexion"; FAILURES=$((FAILURES + 1))
+fi
 cp "$JAR" "$OLD_JAR"
 
 expect 401 'profil sans cookie' "$API/account/profile"

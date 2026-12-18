@@ -1,5 +1,5 @@
 import { test } from '@japa/runner'
-import User from '#models/user'
+import { UserFactory } from '#database/factories/user_factory'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { Browser } from '#tests/helpers/session'
 
@@ -9,7 +9,7 @@ test.group('account.logout', (group) => {
   group.each.setup(() => testUtils.db().truncate())
 
   test("détruit la session : l'ancien cookie répond 401", async ({ assert }) => {
-    await User.create(credentials)
+    await UserFactory.merge(credentials).create()
     const browser = new Browser()
     await browser.request('/api/v1/auth/login', { method: 'POST', json: credentials })
     const oldCookie = browser.sessionCookie

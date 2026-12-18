@@ -1,5 +1,5 @@
 import { test } from '@japa/runner'
-import User from '#models/user'
+import { UserFactory } from '#database/factories/user_factory'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { frontendOrigin } from '#config/app'
 import { ERROR_MESSAGES } from '#exceptions/messages'
@@ -14,7 +14,7 @@ test.group('security.verify_origin', (group) => {
   group.each.setup(() => testUtils.db().truncate())
 
   test('refuse une écriture venant d’une autre origine (403)', async ({ client, assert }) => {
-    await User.create(credentials)
+    await UserFactory.merge(credentials).create()
 
     const response = await client
       .post('/api/v1/auth/login')
@@ -36,7 +36,7 @@ test.group('security.verify_origin', (group) => {
   })
 
   test('accepte une écriture depuis l’origine du site', async ({ client }) => {
-    await User.create(credentials)
+    await UserFactory.merge(credentials).create()
 
     const response = await client
       .post('/api/v1/auth/login')
