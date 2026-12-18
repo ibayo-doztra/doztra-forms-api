@@ -140,6 +140,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"public"],[0,"forms"],[1,"id"],[0,"responses"]],
     types: placeholder as Registry['public.forms.responses.store']['types'],
   },
+  'backoffice.context': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/backoffice/context',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"context"]],
+    types: placeholder as Registry['backoffice.context']['types'],
+  },
   'dashboard.stats': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/dashboard/stats',

@@ -169,7 +169,22 @@ export function can(access, section: Section, level: Level) {
 ```
 
 Middleware nommé : `.use(middleware.backoffice({ section: 'forms', level: 'delete' }))` → 403
-sinon. Règles supplémentaires :
+sinon.
+
+En place (E5-01) :
+- `BackofficeAccess.for(user)` (`app/services/backoffice_access.ts`) renvoie `{ isSuperadmin,
+  isBackoffice, permissions }`. Les permissions sont **effectives** : les 15 clés, toutes vraies
+  pour un super-admin, toutes fausses sans rôle. Elles sont recalculées à chaque requête, donc
+  un rôle retiré s'applique tout de suite.
+- `BackofficeAccess.can(access, section, level)` : source unique de la règle.
+- Middleware `backoffice` : après `auth`, en `.use([middleware.auth(), middleware.backoffice({
+  section, level })])`. Sans section, le rôle suffit. Il pose `ctx.backoffice` pour le
+  contrôleur, et répond 403 « Vous n'avez pas accès à cette ressource. ». Des permissions
+  enregistrées sans rôle ne donnent aucun accès.
+- `GET /backoffice/context` (`backoffice.context`) : `{ userId, email, isSuperadmin,
+  permissions, env }`.
+- Contrôleurs dans `app/controllers/backoffice/`, routes dans le groupe `backoffice`. Aide de
+  test : `grantBackoffice(user, role, permissions)` dans `tests/helpers/backoffice.ts`. Règles supplémentaires :
 - seul un super-admin accorde ou retire le rôle `superadmin` ;
 - on ne supprime pas son propre compte ;
 - `PUT …/permissions` n'accepte que les 15 clés connues (validateur à clés explicites) ;

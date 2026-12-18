@@ -4,6 +4,9 @@
  */
 
 export const controllers = {
+  backoffice: {
+    Context: () => import('#controllers/backoffice/context_controller'),
+  },
   Dashboard: () => import('#controllers/dashboard_controller'),
   EmailVerifications: () => import('#controllers/email_verifications_controller'),
   FormBrandings: () => import('#controllers/form_brandings_controller'),

@@ -51,4 +51,5 @@ router.use([
  */
 export const middleware = router.named({
   auth: () => import('#middleware/auth_middleware'),
+  backoffice: () => import('#middleware/backoffice_middleware'),
 })
