@@ -134,6 +134,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"public"],[0,"forms"],[1,"id"]],
     types: placeholder as Registry['public.forms.show']['types'],
   },
+  'public.forms.responses.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/public/forms/:id/responses',
+    tokens: [[0,"api"],[0,"v1"],[0,"public"],[0,"forms"],[1,"id"],[0,"responses"]],
+    types: placeholder as Registry['public.forms.responses.store']['types'],
+  },
   'dashboard.stats': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/dashboard/stats',

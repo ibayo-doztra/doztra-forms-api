@@ -281,6 +281,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/public_forms_controller').default['show']>>>
     }
   }
+  'public.forms.responses.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/public/forms/:id/responses'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/response').submitResponseValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/response').submitResponseValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/public_responses_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/public_responses_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/public_responses_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'dashboard.stats': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/dashboard/stats'

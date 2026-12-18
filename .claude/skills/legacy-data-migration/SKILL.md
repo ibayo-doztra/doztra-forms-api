@@ -73,6 +73,11 @@ Exigences :
   `settings.access.password` s'il traîne (il doit être dans `form_secrets`) ; retirer
   `branding.logoUrl` / `backgroundUrl` (URL signées Supabase) ; réécrire `logoPath` /
   `backgroundPath` vers la nouvelle clé.
+- `form_secrets.access_password` : **retirer les espaces autour** à l'import. L'API reçoit la
+  saisie du visiteur déjà nettoyée (bodyparser `trimWhitespaces`), donc un ancien mot de passe
+  avec un espace au début ou à la fin ne correspondrait plus jamais. Un mot de passe vide après
+  nettoyage : ne pas créer le secret (le formulaire devient ouvert), et le lister dans le
+  rapport pour prévenir le créateur.
 - Lignes orphelines (réponse sans formulaire, formulaire sans propriétaire) : ignorées et
   listées dans le rapport, jamais d'arrêt silencieux.
 - Rapport final : lues / importées / ignorées par table. `--dry-run` produit le même rapport
