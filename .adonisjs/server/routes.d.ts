@@ -13,18 +13,26 @@ export type ScannedRoutes = {
     'auth.google_callback': { paramsTuple?: []; params?: {} }
     'account.profile': { paramsTuple?: []; params?: {} }
     'account.logout': { paramsTuple?: []; params?: {} }
+    'forms.index': { paramsTuple?: []; params?: {} }
+    'forms.store': { paramsTuple?: []; params?: {} }
+    'forms.store_from_template': { paramsTuple?: []; params?: {} }
+    'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   GET: {
     'health': { paramsTuple?: []; params?: {} }
     'auth.google_redirect': { paramsTuple?: []; params?: {} }
     'auth.google_callback': { paramsTuple?: []; params?: {} }
     'account.profile': { paramsTuple?: []; params?: {} }
+    'forms.index': { paramsTuple?: []; params?: {} }
+    'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   HEAD: {
     'health': { paramsTuple?: []; params?: {} }
     'auth.google_redirect': { paramsTuple?: []; params?: {} }
     'auth.google_callback': { paramsTuple?: []; params?: {} }
     'account.profile': { paramsTuple?: []; params?: {} }
+    'forms.index': { paramsTuple?: []; params?: {} }
+    'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   POST: {
     'auth.signup': { paramsTuple?: []; params?: {} }
@@ -32,6 +40,8 @@ export type ScannedRoutes = {
     'auth.verify_email': { paramsTuple?: []; params?: {} }
     'auth.resend_verification': { paramsTuple?: []; params?: {} }
     'account.logout': { paramsTuple?: []; params?: {} }
+    'forms.store': { paramsTuple?: []; params?: {} }
+    'forms.store_from_template': { paramsTuple?: []; params?: {} }
   }
 }
 declare module '@adonisjs/core/types/http' {

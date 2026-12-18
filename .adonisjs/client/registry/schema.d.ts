@@ -125,6 +125,58 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/sessions_controller').default['destroy']>>>
     }
   }
+  'forms.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/forms'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['index']>>>
+    }
+  }
+  'forms.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/forms'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['store']>>>
+    }
+  }
+  'forms.store_from_template': {
+    methods: ["POST"]
+    pattern: '/api/v1/forms/from-template'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/form').createFromTemplateValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/form').createFromTemplateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['storeFromTemplate']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['storeFromTemplate']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['storeFromTemplate']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'forms.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/forms/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/forms_controller').default['show']>>>
+    }
+  }
 }
 
 export namespace Route {

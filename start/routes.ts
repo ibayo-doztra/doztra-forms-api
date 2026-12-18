@@ -43,5 +43,19 @@ router
       .prefix('account')
       .as('account')
       .use(middleware.auth())
+
+    router
+      .group(() => {
+        router.get('/', [controllers.Forms, 'index']).as('index')
+        router.post('/', [controllers.Forms, 'store']).as('store')
+        router
+          .post('from-template', [controllers.Forms, 'storeFromTemplate'])
+          .as('store_from_template')
+        router.get(':id', [controllers.Forms, 'show']).as('show')
+      })
+      .prefix('forms')
+      .as('forms')
+      .where('id', router.matchers.uuid())
+      .use(middleware.auth())
   })
   .prefix('/api/v1')
