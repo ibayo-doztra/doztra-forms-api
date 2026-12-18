@@ -28,9 +28,15 @@ export interface ApiDefinition {
     update: typeof routes['forms.update']
     updateStatus: typeof routes['forms.update_status']
     destroy: typeof routes['forms.destroy']
+    responses: {
+      index: typeof routes['forms.responses.index']
+    }
     branding: {
       store: typeof routes['forms.branding.store']
       destroy: typeof routes['forms.branding.destroy']
     }
+  }
+  dashboard: {
+    stats: typeof routes['dashboard.stats']
   }
 }

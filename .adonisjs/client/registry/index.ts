@@ -110,6 +110,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"]],
     types: placeholder as Registry['forms.destroy']['types'],
   },
+  'forms.responses.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/forms/:id/responses',
+    tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"],[0,"responses"]],
+    types: placeholder as Registry['forms.responses.index']['types'],
+  },
   'forms.branding.store': {
     methods: ["POST"],
     pattern: '/api/v1/forms/:id/branding/:kind',
@@ -121,6 +127,12 @@ const routes = {
     pattern: '/api/v1/forms/:id/branding/:kind',
     tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"],[0,"branding"],[1,"kind"]],
     types: placeholder as Registry['forms.branding.destroy']['types'],
+  },
+  'dashboard.stats': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/dashboard/stats',
+    tokens: [[0,"api"],[0,"v1"],[0,"dashboard"],[0,"stats"]],
+    types: placeholder as Registry['dashboard.stats']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

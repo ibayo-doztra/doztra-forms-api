@@ -141,6 +141,13 @@ expect 422 'faux logo refusé' -X POST "$API/forms/$FORM_ID/branding/logo" -c "$
   -F "file=@$(native "$OLD_JAR.txt");type=image/png;filename=logo.png"
 expect 204 'retrait du logo' -X DELETE "$API/forms/$FORM_ID/branding/logo" -c "$JAR" -b "$JAR"
 expect 404 'logo retiré introuvable' "$BASE$LOGO_URL"
+expect 200 'réponses du formulaire (vide)' "$API/forms/$FORM_ID/responses?perPage=10" -c "$JAR" -b "$JAR"
+[ "$(json "$BODY" 'd.data.length === 0 && d.metadata.perPage === 10')" = true ] \
+  || { echo "FAIL réponses : $BODY"; exit 1; }
+expect 422 'pagination invalide refusée' "$API/forms/$FORM_ID/responses?perPage=500" -c "$JAR" -b "$JAR"
+expect 200 'statistiques du tableau de bord' "$API/dashboard/stats" -c "$JAR" -b "$JAR"
+[ "$(json "$BODY" 'd.data.formsCount === 2 && d.data.totalResponses === 0')" = true ] \
+  || { echo "FAIL statistiques : $BODY"; exit 1; }
 expect 200 'publication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
   -H 'Content-Type: application/json' -d '{"status":"published"}'
 expect 200 'dépublication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \

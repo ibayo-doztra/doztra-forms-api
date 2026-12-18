@@ -7,6 +7,7 @@
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
 import type FormEditorTransformer from '#transformers/form_editor_transformer'
 import type FormTransformer from '#transformers/form_transformer'
+import type ResponseTransformer from '#transformers/response_transformer'
 import type UserTransformer from '#transformers/user_transformer'
 
 export namespace Data {
@@ -17,6 +18,10 @@ export namespace Data {
   export type Form = InferData<FormTransformer>
   export namespace Form {
     export type Variants = InferVariants<FormTransformer>
+  }
+  export type Response = InferData<ResponseTransformer>
+  export namespace Response {
+    export type Variants = InferVariants<ResponseTransformer>
   }
   export type User = InferData<UserTransformer>
   export namespace User {
