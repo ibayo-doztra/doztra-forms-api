@@ -43,7 +43,7 @@ test.group('HtmlSanitizer', () => {
     ]) {
       assert.equal(
         clean(`<a href="${href}">lien</a>`),
-        `<a href="${href.replace('&', '&amp;')}" target="_blank" rel="noopener noreferrer nofollow">lien</a>`
+        `<a href="${href.replaceAll('&', '&amp;')}" target="_blank" rel="noopener noreferrer nofollow">lien</a>`
       )
     }
   })
