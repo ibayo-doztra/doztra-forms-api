@@ -246,13 +246,13 @@ export interface Registry {
     methods: ["POST"]
     pattern: '/api/v1/forms/:id/branding/:kind'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/branding').uploadBrandingValidator)>>
       paramsTuple: [ParamValue, ParamValue]
       params: { id: ParamValue; kind: ParamValue }
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/branding').uploadBrandingValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/form_brandings_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/form_brandings_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/form_brandings_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/form_brandings_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/form_brandings_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'forms.branding.destroy': {

@@ -119,7 +119,9 @@ test.group('forms.branding.store', (group) => {
         .loginAs(user)
 
       response.assertStatus(422)
-      assert.deepEqual(response.body(), { errors: [{ message: INVALID_IMAGE_MESSAGE }] } as any)
+      const [error] = (response.body() as { errors: Record<string, unknown>[] }).errors
+      assert.equal(error.message, INVALID_IMAGE_MESSAGE)
+      assert.notProperty(error, 'meta')
     }
     await form.refresh()
     assert.isUndefined(form.schema.branding)
@@ -134,6 +136,9 @@ test.group('forms.branding.store', (group) => {
       .loginAs(user)
 
     response.assertStatus(422)
+    response.assertBody({
+      errors: [{ field: 'file', message: INVALID_IMAGE_MESSAGE, rule: 'required' }],
+    } as any)
   })
 
   test('un vrai PNG est accepté quel que soit son nom', async ({ client, assert }) => {

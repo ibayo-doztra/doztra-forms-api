@@ -24,12 +24,13 @@ export type EditorFormSchema = Omit<FormSchemaDocument, 'settings' | 'branding'>
 }
 
 /**
- * Sortie du validateur `updateFormValidator`.
+ * Sortie du validateur `updateFormValidator`. La marque du corps n'est jamais lue : elle est
+ * reprise de la base.
  */
 export interface FormSaveInput {
   title: string
   description: string
-  schema: FormSchemaInput
+  schema: Omit<FormSchemaInput, 'branding'> & { branding?: unknown }
 }
 
 /**
@@ -98,7 +99,8 @@ export default class FormService {
    * changent, sinon un client pourrait viser le fichier d'un autre formulaire.
    */
   static async save(form: Form, input: FormSaveInput): Promise<Form> {
-    const { schema, password } = FormSchemaService.stripPassword(input.schema)
+    const { fields, settings } = input.schema
+    const { schema, password } = FormSchemaService.stripPassword({ fields, settings })
 
     return db.transaction(async (trx) => {
       const locked = await FormModel.query({ client: trx })
