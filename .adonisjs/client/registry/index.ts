@@ -194,6 +194,30 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"forms"],[1,"id"]],
     types: placeholder as Registry['backoffice.forms.destroy']['types'],
   },
+  'backoffice.responses.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/backoffice/responses',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"responses"]],
+    types: placeholder as Registry['backoffice.responses.index']['types'],
+  },
+  'backoffice.responses.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/backoffice/responses/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"responses"],[1,"id"]],
+    types: placeholder as Registry['backoffice.responses.destroy']['types'],
+  },
+  'backoffice.audit_logs.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/backoffice/audit-logs',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"audit-logs"]],
+    types: placeholder as Registry['backoffice.audit_logs.index']['types'],
+  },
+  'backoffice.stats': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/backoffice/stats',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"stats"]],
+    types: placeholder as Registry['backoffice.stats']['types'],
+  },
   'dashboard.stats': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/dashboard/stats',

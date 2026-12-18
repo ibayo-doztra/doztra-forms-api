@@ -208,6 +208,16 @@ dans la même transaction (statut inchangé : pas de trace) et effacent les fich
 suppression. Ici, pas de filtre `owner_id` : c'est la permission du backoffice qui donne
 l'accès à tous les formulaires.
 
+Réponses, journal, statistiques (E5-05) :
+- `backoffice.responses.*` (`BackofficeResponseService`) : liste paginée, avec le titre du
+  formulaire par jointure et un filtre `formId` (UUID). L'audit d'une suppression ne recopie
+  **pas** les données du visiteur (`formId`, `submittedAt` seulement).
+- `backoffice.audit_logs.index` (`AuditService.recent`) : `action` dans `AUDIT_ACTIONS`,
+  `limit` de 1 à 500 (100 par défaut), les plus récentes d'abord. Aucune route n'écrit dans le
+  journal.
+- `backoffice.stats` (`PlatformStatsService`) : trois agrégats `count(*) filter (...)`, avec
+  des intervalles constants dans le SQL.
+
 ## Audit
 
 Chaque écriture backoffice appelle, dans la même transaction que l'écriture :

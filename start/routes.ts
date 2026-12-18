@@ -138,6 +138,31 @@ router
           .prefix('forms')
           .as('forms')
           .where('id', router.matchers.uuid())
+
+        router
+          .group(() => {
+            router
+              .get('/', [controllers.backoffice.Responses, 'index'])
+              .as('index')
+              .use(middleware.backoffice({ section: 'responses', level: 'read' }))
+            router
+              .delete(':id', [controllers.backoffice.Responses, 'destroy'])
+              .as('destroy')
+              .use(middleware.backoffice({ section: 'responses', level: 'delete' }))
+          })
+          .prefix('responses')
+          .as('responses')
+          .where('id', router.matchers.uuid())
+
+        router
+          .get('audit-logs', [controllers.backoffice.AuditLogs, 'index'])
+          .as('audit_logs.index')
+          .use(middleware.backoffice({ section: 'audit', level: 'read' }))
+
+        router
+          .get('stats', [controllers.backoffice.Stats, 'show'])
+          .as('stats')
+          .use(middleware.backoffice({ section: 'stats', level: 'read' }))
       })
       .prefix('backoffice')
       .as('backoffice')
