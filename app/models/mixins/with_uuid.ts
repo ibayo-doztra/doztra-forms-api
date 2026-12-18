@@ -3,8 +3,8 @@ import type { NormalizeConstructor } from '@adonisjs/core/types/helpers'
 import { BaseModel, beforeCreate } from '@adonisjs/lucid/orm'
 
 /**
- * Clé primaire `id` en UUID attribuée par l'application. L'import des données existantes
- * fournit l'id d'origine, conservé tel quel (liens `/f/:id` et QR codes imprimés).
+ * Clé primaire `id` en UUID attribuée par l'application, non devinable (liens `/f/:id`). Un id
+ * déjà fourni (tests, jeux de données) est conservé.
  */
 export function withUuid<Model extends NormalizeConstructor<typeof BaseModel>>(superclass: Model) {
   class WithUuid extends superclass {

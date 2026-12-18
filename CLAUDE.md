@@ -25,7 +25,6 @@ ils décrivent l'hébergement. Ne jamais les committer ni recopier leur contenu 
 | `adonis-mail-drive-limiter` | emails, fichiers, limites de débit |
 | `security-hardening` | injection SQL, XSS, CSRF, force brute, scraping, en-têtes |
 | `code-quality-solid-dry` | SOLID, DRY, découpage en couches, revue |
-| `legacy-data-migration` | export, import, bascule |
 | `hostinger-vps-deployment` | hébergement et déploiement (copie locale, non versionnée) |
 | `frontend-api-migration` | côté frontend ; à lire pour le contrat Tuyau (registre exporté) |
 
@@ -65,8 +64,9 @@ Le projet sort du starter du kit `api`. Ce qui change dans les lots E0/E1 :
 2. **Il n'y a plus de RLS.** Toute règle d'accès est écrite dans l'API : filtre explicite
    `owner_id = auth.user.id` dans la requête ET policy Bouncer. Ne jamais faire `Form.find(id)`
    seul sur une route authentifiée.
-3. **Les identifiants sont conservés.** Les `id` (UUID) des utilisateurs, formulaires et réponses
-   sont repris tels quels : les liens `/f/:formId` et les QR codes imprimés doivent fonctionner.
+3. **Aucune donnée de l'ancien système n'est reprise** (décision du 2026-12-18) : la production
+   démarre sur une base vierge. Les `id` (UUID) sont attribués par l'API ; un lien `/f/:formId` ou
+   un QR code imprimé reste valable tant que le formulaire existe.
 4. **Le mot de passe d'accès d'un formulaire ne sort jamais de l'API** vers un visiteur. Il vit
    dans `form_secrets`, jamais dans `forms.schema`. Le public ne reçoit que `passwordRequired`.
 5. **Une réponse n'est insérée qu'après** contrôle serveur : formulaire publié, date de
@@ -150,10 +150,10 @@ Installation : copier `.env.example` en `.env`, `node ace generate:key`,
   (4xx par code puis statut, générique pour toute 5xx) ; ceux de validation dans
   `start/validator.ts` (clé `règle` ou `champ.règle`). `app/exceptions/handler.ts` ne renvoie
   jamais de pile, même en dev : le détail est dans le journal.
-- **Modèles** : `compose(XxxSchema, withUuid)` (`#models/mixins/with_uuid`, UUID attribué sauf s'il est fourni par l'import) ; formulaires d'un créateur via `Form.query().withScopes((s) => s.ownedBy(user))` ; colonnes JSONB typées par `schema_rules.ts` avec les types de `#types/*` (`FormSchemaDocument`, `ResponseData`, `JsonObject`) ; sections × niveaux du backoffice dans `#models/backoffice_permission` (`PERMISSION_KEYS`). `AuditLog` refuse toute modification ou suppression.
+- **Modèles** : `compose(XxxSchema, withUuid)` (`#models/mixins/with_uuid`, UUID attribué à la création) ; formulaires d'un créateur via `Form.query().withScopes((s) => s.ownedBy(user))` ; colonnes JSONB typées par `schema_rules.ts` avec les types de `#types/*` (`FormSchemaDocument`, `ResponseData`, `JsonObject`) ; sections × niveaux du backoffice dans `#models/backoffice_permission` (`PERMISSION_KEYS`). `AuditLog` refuse toute modification ou suppression.
 - **Audit** : uniquement via `AuditService.log(entry, trx)` dans la transaction de l'écriture ; rôles via `RoleService.grant` (`users.role.grant`).
 - **Emails** : `@adonisjs/mail` (SMTP) en file (`mail.sendLater`) ; un échec est journalisé (`start/events.ts`) sans faire échouer la requête. Dev : Mailpit (`docker-compose.yml`, interface sur `MAILPIT_UI_PORT`). Tests : `mail.fake()` global (`tests/bootstrap.ts`). En production, SMTP complet obligatoire au démarrage (`config/mail.ts`).
-- **Logique métier** dans `app/services` (soumission d'une réponse, statistiques, import).
+- **Logique métier** dans `app/services` (soumission d'une réponse, statistiques, backoffice).
 - **Helpers** (`#helpers/*`) : `sql.ts` (`escapeLike`, `containsPattern` pour toute recherche LIKE/ILIKE), `pagination.ts` (`paginationFields()` dans le validateur de la liste, `pageParams()`, 100 éléments max). ESLint refuse `request.all()/body()/only()/except()` passé à `create`/`merge`/… et toute chaîne interpolée ou concaténée dans `raw`/`rawQuery`/`whereRaw`/….
 - **Schéma de formulaire** : `app/validators/form_schema.ts` est l'équivalent VineJS de
   `../doztra-forms/src/lib/field-types.ts` (Zod). Toute évolution d'un type de champ se fait des
