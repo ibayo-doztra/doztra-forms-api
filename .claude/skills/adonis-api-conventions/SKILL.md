@@ -150,7 +150,9 @@ Sérialisation :
   `{ data: [...], metadata: { total, perPage, currentPage, lastPage, ... } }` (clé `metadata`,
   pas `meta`). Exemple : `GET /forms/:id/responses`.
 - Objet simple passé à `serialize` (statistiques, résultat d'un service) : le déclarer en
-  `type`, **pas** en `interface`. Une interface n'entre pas dans la surcharge
+  `type`, **pas** en `interface`, et sans type `interface` imbriqué (`FormField`…) ; sinon,
+  passer par un transformer qui reçoit ces données dans son constructeur
+  (`PublicFormTransformer`, `FormEditorTransformer`). Une interface n'entre pas dans la surcharge
   `Record<string, …>` : le registre Tuyau annoncerait alors un corps sans `{ data }`, alors que
   le serveur l'enveloppe.
 

@@ -156,8 +156,13 @@ expect 200 'statistiques du tableau de bord' "$API/dashboard/stats" -c "$JAR" -b
   || { echo "FAIL statistiques : $BODY"; exit 1; }
 expect 200 'publication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
   -H 'Content-Type: application/json' -d '{"status":"published"}'
+expect 200 'formulaire public (sans session)' "$API/public/forms/$FORM_ID"
+if ! json "$BODY" 'Object.keys(d.data).sort().join() === "closeAt,description,id,passwordRequired,schema,title" && Object.keys(d.data.schema).sort().join() === "branding,fields"' | grep -q true; then
+  echo "FAIL formulaire public : $BODY"; FAILURES=$((FAILURES + 1))
+fi
 expect 200 'dépublication' -X PATCH "$API/forms/$FORM_ID/status" -c "$JAR" -b "$JAR" \
   -H 'Content-Type: application/json' -d '{"status":"draft"}'
+expect 404 'formulaire dépublié invisible du public' "$API/public/forms/$FORM_ID"
 expect 201 'création d’un formulaire à supprimer' -X POST "$API/forms" -c "$JAR" -b "$JAR"
 DOOMED_ID=$(json "$BODY" 'd.data.id')
 expect 204 'suppression' -X DELETE "$API/forms/$DOOMED_ID" -c "$JAR" -b "$JAR"

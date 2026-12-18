@@ -128,6 +128,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"forms"],[1,"id"],[0,"branding"],[1,"kind"]],
     types: placeholder as Registry['forms.branding.destroy']['types'],
   },
+  'public.forms.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/public/forms/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"public"],[0,"forms"],[1,"id"]],
+    types: placeholder as Registry['public.forms.show']['types'],
+  },
   'dashboard.stats': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/dashboard/stats',

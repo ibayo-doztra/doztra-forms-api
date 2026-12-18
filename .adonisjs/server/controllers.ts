@@ -13,5 +13,6 @@ export const controllers = {
   Health: () => import('#controllers/health_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   Profile: () => import('#controllers/profile_controller'),
+  PublicForms: () => import('#controllers/public_forms_controller'),
   Sessions: () => import('#controllers/sessions_controller'),
 }
