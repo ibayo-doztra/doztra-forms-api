@@ -26,6 +26,7 @@ export type ScannedRoutes = {
     'forms.branding.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
     'public.forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'public.forms.responses.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'backoffice.context': { paramsTuple?: []; params?: {} }
     'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   GET: {
@@ -38,6 +39,7 @@ export type ScannedRoutes = {
     'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'forms.responses.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'public.forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'backoffice.context': { paramsTuple?: []; params?: {} }
     'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
@@ -50,6 +52,7 @@ export type ScannedRoutes = {
     'forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'forms.responses.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'public.forms.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'backoffice.context': { paramsTuple?: []; params?: {} }
     'dashboard.stats': { paramsTuple?: []; params?: {} }
   }
   POST: {

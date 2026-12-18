@@ -44,6 +44,9 @@ export interface ApiDefinition {
       }
     }
   }
+  backoffice: {
+    context: typeof routes['backoffice.context']
+  }
   dashboard: {
     stats: typeof routes['dashboard.stats']
   }

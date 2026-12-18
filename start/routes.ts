@@ -89,6 +89,14 @@ router
       .where('id', router.matchers.uuid())
 
     router
+      .group(() => {
+        router.get('context', [controllers.backoffice.Context, 'show']).as('context')
+      })
+      .prefix('backoffice')
+      .as('backoffice')
+      .use([middleware.auth(), middleware.backoffice()])
+
+    router
       .get('dashboard/stats', [controllers.Dashboard, 'stats'])
       .as('dashboard.stats')
       .use(middleware.auth())
