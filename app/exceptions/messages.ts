@@ -17,6 +17,9 @@ export const ERROR_MESSAGES = {
   formWrongPassword: 'Mot de passe incorrect.',
   formFull: 'Le nombre maximum de réponses a été atteint.',
   responseTooLarge: 'La réponse est trop volumineuse.',
+  backofficeSelf: 'Vous ne pouvez pas modifier votre propre compte depuis le backoffice.',
+  backofficeSelfDelete: 'Vous ne pouvez pas supprimer votre propre compte.',
+  backofficeSuperadminOnly: 'Seul un super-admin peut gérer un compte ou un rôle super-admin.',
   serviceUnavailable: 'Service momentanément indisponible. Veuillez réessayer.',
 } as const
 

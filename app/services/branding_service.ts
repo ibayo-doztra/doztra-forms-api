@@ -85,8 +85,19 @@ export default class BrandingService {
   }
 
   /**
-   * Après la suppression d'un formulaire (PRD F-F6) : tous ses fichiers. Un échec est journalisé
-   * sans faire échouer la suppression, déjà faite en base.
+   * Après la suppression d'un compte (PRD F-B2) : les fichiers de tous ses formulaires. Un échec
+   * est journalisé sans faire échouer la suppression, déjà faite en base.
+   */
+  static async deleteOwnerFiles(ownerId: string): Promise<void> {
+    try {
+      await drive.use().deleteAll(`${ownerId}/`)
+    } catch (error) {
+      logger.error({ err: error, ownerId }, 'fichiers du compte non supprimés')
+    }
+  }
+
+  /**
+   * Après la suppression d'un formulaire (PRD F-F6) : tous ses fichiers. Même règle.
    */
   static async deleteFormFiles(form: Pick<Form, 'id' | 'ownerId'>): Promise<void> {
     try {

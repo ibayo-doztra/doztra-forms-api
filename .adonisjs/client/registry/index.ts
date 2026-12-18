@@ -146,6 +146,36 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"context"]],
     types: placeholder as Registry['backoffice.context']['types'],
   },
+  'backoffice.users.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/backoffice/users',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"users"]],
+    types: placeholder as Registry['backoffice.users.index']['types'],
+  },
+  'backoffice.users.roles.grant': {
+    methods: ["PUT"],
+    pattern: '/api/v1/backoffice/users/:id/roles/:role',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"users"],[1,"id"],[0,"roles"],[1,"role"]],
+    types: placeholder as Registry['backoffice.users.roles.grant']['types'],
+  },
+  'backoffice.users.roles.revoke': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/backoffice/users/:id/roles/:role',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"users"],[1,"id"],[0,"roles"],[1,"role"]],
+    types: placeholder as Registry['backoffice.users.roles.revoke']['types'],
+  },
+  'backoffice.users.permissions.update': {
+    methods: ["PUT"],
+    pattern: '/api/v1/backoffice/users/:id/permissions',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"users"],[1,"id"],[0,"permissions"]],
+    types: placeholder as Registry['backoffice.users.permissions.update']['types'],
+  },
+  'backoffice.users.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/backoffice/users/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"backoffice"],[0,"users"],[1,"id"]],
+    types: placeholder as Registry['backoffice.users.destroy']['types'],
+  },
   'dashboard.stats': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/dashboard/stats',

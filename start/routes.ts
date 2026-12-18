@@ -91,6 +91,34 @@ router
     router
       .group(() => {
         router.get('context', [controllers.backoffice.Context, 'show']).as('context')
+
+        router
+          .group(() => {
+            router
+              .get('/', [controllers.backoffice.Users, 'index'])
+              .as('index')
+              .use(middleware.backoffice({ section: 'users', level: 'read' }))
+            router
+              .put(':id/roles/:role', [controllers.backoffice.Users, 'grantRole'])
+              .as('roles.grant')
+              .use(middleware.backoffice({ section: 'users', level: 'write' }))
+            router
+              .delete(':id/roles/:role', [controllers.backoffice.Users, 'revokeRole'])
+              .as('roles.revoke')
+              .use(middleware.backoffice({ section: 'users', level: 'write' }))
+            router
+              .put(':id/permissions', [controllers.backoffice.Users, 'updatePermissions'])
+              .as('permissions.update')
+              .use(middleware.backoffice({ section: 'users', level: 'write' }))
+            router
+              .delete(':id', [controllers.backoffice.Users, 'destroy'])
+              .as('destroy')
+              .use(middleware.backoffice({ section: 'users', level: 'delete' }))
+          })
+          .prefix('users')
+          .as('users')
+          .where('id', router.matchers.uuid())
+          .where('role', /^(superadmin|backoffice)$/)
       })
       .prefix('backoffice')
       .as('backoffice')
