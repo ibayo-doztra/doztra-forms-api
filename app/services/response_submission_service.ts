@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { timingSafeEqual } from 'node:crypto'
 import db from '@adonisjs/lucid/services/db'
 import FormModel from '#models/form'
 import FormSecret from '#models/form_secret'
@@ -94,9 +94,15 @@ function isClosed(closeAt: string | null | undefined): boolean {
 }
 
 /**
- * Comparaison en temps constant (empreintes de même longueur).
+ * Comparaison en temps constant des octets saisis et attendus. Seule la longueur peut se
+ * déduire du temps de réponse ; les essais sont de toute façon limités par IP et formulaire.
  */
 function samePassword(given: string, expected: string): boolean {
-  const digest = (value: string) => createHash('sha256').update(value, 'utf8').digest()
-  return timingSafeEqual(digest(given), digest(expected))
+  const givenBytes = Buffer.from(given, 'utf8')
+  const expectedBytes = Buffer.from(expected, 'utf8')
+  if (givenBytes.length !== expectedBytes.length) {
+    timingSafeEqual(expectedBytes, expectedBytes)
+    return false
+  }
+  return timingSafeEqual(givenBytes, expectedBytes)
 }
