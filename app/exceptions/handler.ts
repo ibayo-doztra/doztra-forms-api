@@ -2,6 +2,7 @@ import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 import BusinessException from '#exceptions/business_exception'
 import { ERROR_MESSAGES, messageForClientError } from '#exceptions/messages'
 import { errors as limiterErrors } from '@adonisjs/limiter'
+import { errors as bouncerErrors } from '@adonisjs/bouncer'
 
 /**
  * Toutes les erreurs répondent { errors: [{ message }] } (422 : { errors: [{ field, message,
@@ -26,6 +27,13 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     // Limite de débit : le client sait quand réessayer (secondes), rien de plus.
     if (error instanceof limiterErrors.E_TOO_MANY_REQUESTS) {
       ctx.response.header('Retry-After', String(error.response.availableIn))
+    }
+
+    // Refus Bouncer : le statut choisi par la policy (404 pour un formulaire d'un autre) est
+    // porté par sa réponse, pas par l'erreur (403 par défaut).
+    if (error instanceof bouncerErrors.E_AUTHORIZATION_FAILURE) {
+      const status = error.response.status ?? error.status
+      return this.respond(ctx, status, messageForClientError(status, error.code))
     }
 
     const httpError = this.toHttpError(error)
